@@ -1,322 +1,271 @@
-<!-- Top Navbar -->
-<header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-indigo-800/50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row justify-between items-center gap-3">
-        <div class="flex items-center space-x-3">
-            <div class="bg-gradient-to-br from-cyan-400 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-cyan-500/20">
-                <i class="fa-solid fa-flask-vial text-xl text-slate-950"></i>
-            </div>
-            <div>
-                <div class="flex items-center space-x-2">
-                    <h1 class="text-lg font-extrabold tracking-tight">R&D LabTrack <span class="text-cyan-400">Pro</span></h1>
-                    <span id="cloudBadge" class="inline-flex items-center space-x-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Supabase Cloud</span>
-                    </span>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R&D LabTrack Pro — Sistem Manajemen & Tracking Project R&D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .calendar-day { min-height: 105px; transition: all 0.15s ease; }
+        .calendar-day:hover { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-indigo-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-br from-cyan-400 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-flask-vial text-xl text-slate-950"></i>
                 </div>
-                <p class="text-xs text-slate-400">Sample Revision, Formula Lock, HPP/CORM, Stabtest, Master Formula, Validasi & CPB</p>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg font-extrabold tracking-tight">R&D LabTrack <span class="text-cyan-400">Pro</span></h1>
+                        <span id="cloudBadge" class="inline-flex items-center space-x-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Supabase Cloud</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Sample Revision, Formula Lock, HPP/CORM, Stabtest, Master Formula, Validasi & CPB</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportToExcel()" class="bg-emerald-600/90 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow transition flex items-center space-x-1.5" title="Export Laporan Bulanan Lengkap dengan History Progress">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Export Excel (Laporan Bulanan & History)</span>
+                </button>
+                <button onclick="fetchProjectsFromCloud()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5" title="Sinkronisasi ulang dari database Supabase">
+                    <i class="fa-solid fa-rotate text-cyan-400" id="syncIcon"></i>
+                    <span>Sync</span>
+                </button>
+                <button onclick="openProjectModal()" class="bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Project Baru</span>
+                </button>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportToExcel()" class="bg-emerald-600/90 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow transition flex items-center space-x-1.5" title="Export Laporan Bulanan (Full History)">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Export Excel (Full History)</span>
+        <!-- Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 overflow-x-auto border-t border-white/10 pt-1">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 text-xs font-bold border-b-2 border-cyan-400 text-cyan-300 flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard & To-Do</span>
             </button>
-            <button onclick="fetchProjectsFromCloud()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5" title="Sinkronisasi ulang dari database Supabase">
-                <i class="fa-solid fa-rotate text-cyan-400" id="syncIcon"></i>
-                <span>Sync</span>
+            <button onclick="switchTab('planner')" id="tab-planner" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-regular fa-calendar-days"></i>
+                <span>Monthly Planner & Alert</span>
             </button>
-            <button onclick="openProjectModal()" class="bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition flex items-center space-x-1.5">
-                <i class="fa-solid fa-plus"></i>
-                <span>Project Baru</span>
+            <button onclick="switchTab('projects')" id="tab-projects" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-vials"></i>
+                <span>Semua Project & Revisi</span>
+            </button>
+            <button onclick="switchTab('pipeline')" id="tab-pipeline" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-bars-staggered"></i>
+                <span>Papan Alur R&D (Sampel → Mixing)</span>
             </button>
         </div>
-    </div>
+    </header>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 overflow-x-auto border-t border-white/10 pt-1">
-        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 text-xs font-bold border-b-2 border-cyan-400 text-cyan-300 flex items-center space-x-2 whitespace-nowrap">
-            <i class="fa-solid fa-chart-pie"></i>
-            <span>Dashboard & To-Do</span>
-        </button>
-        <button onclick="switchTab('planner')" id="tab-planner" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
-            <i class="fa-regular fa-calendar-days"></i>
-            <span>Monthly Planner & Alert</span>
-        </button>
-        <button onclick="switchTab('projects')" id="tab-projects" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
-            <i class="fa-solid fa-vials"></i>
-            <span>Semua Project & Revisi</span>
-        </button>
-        <button onclick="switchTab('pipeline')" id="tab-pipeline" class="nav-tab px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2 whitespace-nowrap">
-            <i class="fa-solid fa-bars-staggered"></i>
-            <span>Papan Alur R&D (Sampel → Mixing)</span>
-        </button>
-    </div>
-</header>
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
 
-<!-- Main Content -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+        <!-- Deadline Alert Banner -->
+        <div id="deadlineAlertBanner" class="hidden rounded-2xl p-4 border shadow-sm transition-all"></div>
 
-    <!-- Deadline Alert Banner -->
-    <div id="deadlineAlertBanner" class="hidden rounded-2xl p-4 border shadow-sm transition-all"></div>
-
-    <!-- TAB 1: DASHBOARD & TO-DO -->
-    <section id="view-dashboard" class="tab-view space-y-6">
-        <!-- Top KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Project R&D</p>
-                    <h3 id="kpiTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
-                    <p class="text-xs text-slate-400 mt-1">Fase Sampel & Internal</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-folder-open"></i>
-                </div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Revisi Sampel (R1–R3)</p>
-                    <h3 id="kpiRevisi" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
-                    <p class="text-xs text-slate-400 mt-1">Fase pengiriman sampel</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-flask"></i>
-                </div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Formula Fix (HPP → Mixing)</p>
-                    <h3 id="kpiFixed" class="text-3xl font-extrabold text-cyan-600 mt-1">0</h3>
-                    <p class="text-xs text-slate-400 mt-1">Sudah kunci formula</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-lock"></i>
-                </div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mendekati Deadline</p>
-                    <h3 id="kpiUrgent" class="text-3xl font-extrabold text-rose-600 mt-1">0</h3>
-                    <p class="text-xs text-slate-400 mt-1">H-3 atau sudah terlewat</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-bell"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Charts + To-Do Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- SVG Circular Progress Ring -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col items-center justify-between">
-                <div class="w-full flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-800 text-sm">Persentase Penyelesaian</h3>
-                    <span class="text-xs text-slate-400">Terkirim / Selesai</span>
-                </div>
-                <div class="relative w-44 h-44 flex items-center justify-center my-2">
-                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
-                        <circle cx="60" cy="60" r="50" stroke="#e2e8f0" stroke-width="12" fill="none" />
-                        <circle id="progressRingCircle" cx="60" cy="60" r="50" stroke="#06b6d4" stroke-width="12" fill="none"
-                            stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round" class="transition-all duration-700" />
-                    </svg>
-                    <div class="absolute text-center">
-                        <span id="progressPercentText" class="text-3xl font-extrabold text-slate-800">0%</span>
-                        <p id="progressSubText" class="text-[11px] text-slate-500 font-medium">0 dari 0 selesai</p>
+        <!-- TAB 1: DASHBOARD & TO-DO -->
+        <section id="view-dashboard" class="tab-view space-y-6">
+            <!-- Top KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Project R&D</p>
+                        <h3 id="kpiTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                        <p class="text-xs text-slate-400 mt-1">Fase Sampel & Internal</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-folder-open"></i>
                     </div>
                 </div>
-                <div class="w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-center text-xs">
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="block font-bold text-emerald-600 text-sm" id="statDone">0</span>
-                        <span class="text-slate-500">Kirim / Selesai Tahap</span>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Revisi Sampel (R1–R3)</p>
+                        <h3 id="kpiRevisi" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                        <p class="text-xs text-slate-400 mt-1">Fase pengiriman sampel</p>
                     </div>
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="block font-bold text-indigo-600 text-sm" id="statPending">0</span>
-                        <span class="text-slate-500">Dalam Pengerjaan</span>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Formula Fix (HPP → Mixing)</p>
+                        <h3 id="kpiFixed" class="text-3xl font-extrabold text-cyan-600 mt-1">0</h3>
+                        <p class="text-xs text-slate-400 mt-1">Sudah kunci formula</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mendekati Deadline</p>
+                        <h3 id="kpiUrgent" class="text-3xl font-extrabold text-rose-600 mt-1">0</h3>
+                        <p class="text-xs text-slate-400 mt-1">H-3 atau sudah terlewat</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-bell"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- Donut Chart Sebaran Kategori -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="font-bold text-slate-800 text-sm">Distribusi Tahapan R&D</h3>
-                    <span class="text-xs text-slate-400">10 Tahap</span>
+            <!-- Charts + To-Do Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- SVG Circular Progress Ring -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col items-center justify-between">
+                    <div class="w-full flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-slate-800 text-sm">Persentase Penyelesaian</h3>
+                        <span class="text-xs text-slate-400">Terkirim / Selesai</span>
+                    </div>
+                    <div class="relative w-44 h-44 flex items-center justify-center my-2">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" stroke="#e2e8f0" stroke-width="12" fill="none" />
+                            <circle id="progressRingCircle" cx="60" cy="60" r="50" stroke="#06b6d4" stroke-width="12" fill="none"
+                                stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round" class="transition-all duration-700" />
+                        </svg>
+                        <div class="absolute text-center">
+                            <span id="progressPercentText" class="text-3xl font-extrabold text-slate-800">0%</span>
+                            <p id="progressSubText" class="text-[11px] text-slate-500 font-medium">0 dari 0 selesai</p>
+                        </div>
+                    </div>
+                    <div class="w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-center text-xs">
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <span class="block font-bold text-emerald-600 text-sm" id="statDone">0</span>
+                            <span class="text-slate-500">Selesai / Terkirim</span>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <span class="block font-bold text-indigo-600 text-sm" id="statPending">0</span>
+                            <span class="text-slate-500">Dalam Pengerjaan</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex items-center justify-center my-auto">
-                    <svg id="categoryDonutSvg" class="w-40 h-40 transform -rotate-90" viewBox="0 0 120 120"></svg>
-                </div>
-                <div id="categoryLegend" class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-4 pt-3 border-t border-slate-100 text-xs max-h-32 overflow-y-auto">
-                    <!-- Legend injected by JS -->
-                </div>
-            </div>
 
-            <!-- Quick To-Do List Harian Lab -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div>
+                <!-- Donut Chart Sebaran Kategori -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-clipboard-check text-indigo-600 mr-1.5"></i> To-Do List Harian Lab</h3>
-                        <span id="todoCounter" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full">0/0</span>
+                        <h3 class="font-bold text-slate-800 text-sm">Distribusi Tahapan R&D</h3>
+                        <span class="text-xs text-slate-400">10 Tahap</span>
                     </div>
-                    <form onsubmit="addQuickTodo(event)" class="flex gap-2 mb-3">
-                        <input type="text" id="newTodoInput" placeholder="Tugas lab hari ini (misal: Cek stabtest suhu 40°C)..." class="flex-1 text-xs border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                    </form>
-                    <ul id="todoListContainer" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
-                        <!-- Todo items -->
-                    </ul>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-100">Tahap 5–10 memiliki Tanggal Selesai dan Deadline pengerjaan.</p>
-            </div>
-        </div>
-
-        <!-- Recent / Priority Projects Preview -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex justify-between items-center">
-                <h3 class="font-bold text-slate-800 text-sm">Project Prioritas & Terbaru</h3>
-                <button onclick="switchTab('projects')" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
-            </div>
-            <div id="dashboardProjectCards" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Project cards -->
-            </div>
-        </div>
-    </section>
-
-    <!-- TAB 2: MONTHLY PLANNER & CALENDAR -->
-    <section id="view-planner" class="tab-view hidden space-y-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-5">
-                <div>
-                    <h2 class="text-lg font-extrabold text-slate-800" id="calendarMonthYear">November 2026</h2>
-                    <p class="text-xs text-slate-500">Klik item pada kalender untuk melihat detail deadline, tanggal kirim, atau tanggal selesai tahap internal</p>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <div class="flex items-center space-x-3 mr-4 text-xs">
-                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span> Deadline</span>
-                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span> Kirim / Selesai</span>
+                    <div class="flex items-center justify-center my-auto">
+                        <svg id="categoryDonutSvg" class="w-40 h-40 transform -rotate-90" viewBox="0 0 120 120"></svg>
                     </div>
-                    <button onclick="changeMonth(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button onclick="resetToToday()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">Hari Ini</button>
-                    <button onclick="changeMonth(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-right"></i></button>
+                    <div id="categoryLegend" class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-4 pt-3 border-t border-slate-100 text-xs max-h-32 overflow-y-auto">
+                        <!-- Legend injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Quick To-Do List Harian Lab -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-clipboard-check text-indigo-600 mr-1.5"></i> To-Do List Harian Lab</h3>
+                            <span id="todoCounter" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full">0/0</span>
+                        </div>
+                        <form onsubmit="addQuickTodo(event)" class="flex gap-2 mb-3">
+                            <input type="text" id="newTodoInput" placeholder="Tugas lab hari ini (misal: Cek stabtest minggu ke-2)..." class="flex-1 text-xs border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </form>
+                        <ul id="todoListContainer" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
+                            <!-- Todo items -->
+                        </ul>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-100">Tahap 5–10 menggunakan Tanggal Selesai (dengan Deadline) & Laporan Excel mencatat seluruh riwayat progress.</p>
                 </div>
             </div>
 
-            <!-- Days Header -->
-            <div class="grid grid-cols-7 bg-slate-100 rounded-t-xl border border-slate-200 text-center py-2 text-xs font-bold text-slate-600">
-                <div class="text-rose-600">Min</div>
-                <div>Sen</div>
-                <div>Sel</div>
-                <div>Rab</div>
-                <div>Kam</div>
-                <div>Jum</div>
-                <div class="text-indigo-600">Sab</div>
-            </div>
-            <!-- Calendar Grid -->
-            <div id="calendarGrid" class="grid grid-cols-7 border-l border-b border-slate-200 rounded-b-xl overflow-hidden bg-white">
-                <!-- Days injected by JS -->
-            </div>
-        </div>
-    </section>
-
-    <!-- TAB 3: SEMUA PROJECT & REVISI -->
-    <section id="view-projects" class="tab-view hidden space-y-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between gap-3">
-            <div class="relative flex-1">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                <input type="text" id="searchInput" onkeyup="renderAllViews()" placeholder="Cari nama project, sampel, kode formula, customer, atau PIC..." class="w-full pl-10 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <select id="filterKategori" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
-                    <option value="ALL">Semua Tahapan (10)</option>
-                    <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
-                        <option value="Sampel Pertama">1. Sampel Pertama</option>
-                        <option value="Revisi ke-1">2. Revisi ke-1</option>
-                        <option value="Revisi ke-2">3. Revisi ke-2</option>
-                        <option value="Revisi ke-3">4. Revisi ke-3</option>
-                    </optgroup>
-                    <optgroup label="Fase 2: Formula Fix (Internal)">
-                        <option value="Hitung HPP/CORM">5. Hitung HPP/CORM</option>
-                        <option value="Stability Testing">6. Stability Testing</option>
-                        <option value="Master Formula">7. Master Formula</option>
-                        <option value="Uji Validasi">8. Uji Validasi</option>
-                        <option value="Pembuatan CPB">9. Pembuatan CPB</option>
-                        <option value="Produksi Mixing">10. Produksi Mixing</option>
-                    </optgroup>
-                </select>
-                <select id="filterFase" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
-                    <option value="ALL">Semua Fase</option>
-                    <option value="SAMPLE">Fase Kirim Sampel (R0–R3)</option>
-                    <option value="FIXED">Fase Formula Fix (HPP → Mixing)</option>
-                </select>
-            </div>
-        </div>
-
-        <div id="allProjectCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Cards injected by JS -->
-        </div>
-    </section>
-
-    <!-- TAB 4: PIPELINE TAHAPAN -->
-    <section id="view-pipeline" class="tab-view hidden">
-        <div class="mb-3 flex flex-wrap gap-3 text-xs">
-            <span class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-semibold">
-                <i class="fa-solid fa-paper-plane mr-1.5"></i><strong>Kolom 1–4:</strong> Fase Sampel (Memiliki Tanggal Kirim Sampel)
-            </span>
-            <span class="bg-cyan-50 text-cyan-800 border border-cyan-200 px-3 py-1.5 rounded-xl font-semibold">
-                <i class="fa-solid fa-calendar-check mr-1.5"></i><strong>Kolom 5–10:</strong> Fase Internal (Memiliki Tanggal Selesai Tahap & Deadline)
-            </span>
-        </div>
-        <div class="flex space-x-4 overflow-x-auto pb-4" id="pipelineBoard">
-            <!-- Columns injected by JS -->
-        </div>
-    </section>
-
-</main>
-
-<!-- MODAL 1: TAMBAH / EDIT PROJECT -->
-<div id="projectModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-            <h3 id="projectModalTitle" class="font-extrabold text-lg text-slate-800">Tambah Project R&D Baru</h3>
-            <button onclick="closeProjectModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
-        </div>
-        <form id="projectForm" onsubmit="saveProjectToSupabase(event)" class="space-y-4 text-xs">
-            <input type="hidden" id="editProjectId">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Project *</label>
-                    <input type="text" id="nama_project" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Serum Niacinamide 10%">
+            <!-- Recent / Priority Projects Preview -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm">Project Prioritas & Terbaru</h3>
+                    <button onclick="switchTab('projects')" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Sampel / Produk *</label>
-                    <input type="text" id="nama_sampel" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Brightening Serum V1">
+                <div id="dashboardProjectCards" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Project cards -->
                 </div>
             </div>
+        </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Customer *</label>
-                    <input type="text" id="nama_cust" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: PT Glow Cantik Indonesia">
+        <!-- TAB 2: MONTHLY PLANNER & CALENDAR -->
+        <section id="view-planner" class="tab-view hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800" id="calendarMonthYear">November 2026</h2>
+                        <p class="text-xs text-slate-500">Klik item pada kalender untuk melihat detail deadline, tanggal kirim, atau tanggal selesai tahap internal</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="flex items-center space-x-3 mr-4 text-xs">
+                            <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span> Deadline</span>
+                            <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span> Selesai / Kirim</span>
+                        </div>
+                        <button onclick="changeMonth(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="resetToToday()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">Hari Ini</button>
+                        <button onclick="changeMonth(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama PIC Lab *</label>
-                    <input type="text" id="nama_pic" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Apt. Rina">
+
+                <!-- Days Header -->
+                <div class="grid grid-cols-7 bg-slate-100 rounded-t-xl border border-slate-200 text-center py-2 text-xs font-bold text-slate-600">
+                    <div class="text-rose-600">Min</div>
+                    <div>Sen</div>
+                    <div>Sel</div>
+                    <div>Rab</div>
+                    <div>Kam</div>
+                    <div>Jum</div>
+                    <div class="text-indigo-600">Sab</div>
+                </div>
+                <!-- Calendar Grid -->
+                <div id="calendarGrid" class="grid grid-cols-7 border-l border-b border-slate-200 rounded-b-xl overflow-hidden bg-white">
+                    <!-- Days injected by JS -->
                 </div>
             </div>
+        </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Tahap Pengerjaan Saat Ini *</label>
-                    <select id="kategori" onchange="toggleStageFields()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none font-semibold text-indigo-900 bg-indigo-50/40">
+        <!-- TAB 3: SEMUA PROJECT & REVISI -->
+        <section id="view-projects" class="tab-view hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" onkeyup="renderAllViews()" placeholder="Cari nama project, sampel, kode formula (FRM/REV/FIX/CPB), customer, atau PIC..." class="w-full pl-10 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="filterKategori" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
+                        <option value="ALL">Semua Tahapan (10)</option>
                         <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
                             <option value="Sampel Pertama">1. Sampel Pertama</option>
                             <option value="Revisi ke-1">2. Revisi ke-1</option>
                             <option value="Revisi ke-2">3. Revisi ke-2</option>
                             <option value="Revisi ke-3">4. Revisi ke-3</option>
                         </optgroup>
-                        <optgroup label="Fase 2: Formula Fix (Internal)">
+                        <optgroup label="Fase 2: Formula Fix (Internal / Tanggal Selesai)">
                             <option value="Hitung HPP/CORM">5. Hitung HPP/CORM</option>
                             <option value="Stability Testing">6. Stability Testing</option>
                             <option value="Master Formula">7. Master Formula</option>
@@ -325,1044 +274,1142 @@
                             <option value="Produksi Mixing">10. Produksi Mixing</option>
                         </optgroup>
                     </select>
+                    <select id="filterFase" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
+                        <option value="ALL">Semua Fase</option>
+                        <option value="SAMPLE">Fase Kirim Sampel (R0–R3)</option>
+                        <option value="FIXED">Fase Formula Fix (HPP → Mixing)</option>
+                    </select>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Kode Formula / CPB *</label>
-                    <div class="flex gap-1.5">
-                        <input type="text" id="kode_formula" required class="flex-1 font-mono-code border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: FRM-2026-001">
-                        <button type="button" onclick="autoGenerateFormulaCode()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-3 rounded-xl font-bold transition" title="Generate Kode Otomatis">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        </button>
+            </div>
+
+            <div id="allProjectCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Cards injected by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: PIPELINE TAHAPAN -->
+        <section id="view-pipeline" class="tab-view hidden">
+            <div class="mb-3 flex flex-wrap gap-3 text-xs">
+                <span class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-semibold">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i><strong>Kolom 1–4:</strong> Fase Pengiriman & Revisi Sampel (Ada Tgl Kirim)
+                </span>
+                <span class="bg-cyan-50 text-cyan-800 border border-cyan-200 px-3 py-1.5 rounded-xl font-semibold">
+                    <i class="fa-solid fa-lock mr-1.5"></i><strong>Kolom 5–10:</strong> Fase Formula Fix (Ada Tgl Selesai & Deadline)
+                </span>
+            </div>
+            <div class="flex space-x-4 overflow-x-auto pb-4" id="pipelineBoard">
+                <!-- Columns injected by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: TAMBAH / EDIT PROJECT -->
+    <div id="projectModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="projectModalTitle" class="font-extrabold text-lg text-slate-800">Tambah Project R&D Baru</h3>
+                <button onclick="closeProjectModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="projectForm" onsubmit="saveProjectToSupabase(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="editProjectId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nama Project *</label>
+                        <input type="text" id="nama_project" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Serum Niacinamide 10%">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nama Sampel / Produk *</label>
+                        <input type="text" id="nama_sampel" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Brightening Serum V1">
                     </div>
                 </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nama Customer *</label>
+                        <input type="text" id="nama_cust" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: PT Glow Cantik Indonesia">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nama PIC Lab *</label>
+                        <input type="text" id="nama_pic" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Apt. Rina">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tahap Pengerjaan Saat Ini *</label>
+                        <select id="kategori" onchange="toggleStageFields()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none font-semibold text-indigo-900 bg-indigo-50/40">
+                            <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
+                                <option value="Sampel Pertama">1. Sampel Pertama</option>
+                                <option value="Revisi ke-1">2. Revisi ke-1</option>
+                                <option value="Revisi ke-2">3. Revisi ke-2</option>
+                                <option value="Revisi ke-3">4. Revisi ke-3</option>
+                            </optgroup>
+                            <optgroup label="Fase 2: Formula Fix (Tanggal Selesai & Deadline)">
+                                <option value="Hitung HPP/CORM">5. Hitung HPP/CORM</option>
+                                <option value="Stability Testing">6. Stability Testing</option>
+                                <option value="Master Formula">7. Master Formula</option>
+                                <option value="Uji Validasi">8. Uji Validasi</option>
+                                <option value="Pembuatan CPB">9. Pembuatan CPB</option>
+                                <option value="Produksi Mixing">10. Produksi Mixing</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Kode Formula / CPB *</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="kode_formula" required class="flex-1 font-mono-code border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: FRM-2026-001">
+                            <button type="button" onclick="autoGenerateFormulaCode()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-3 rounded-xl font-bold transition" title="Generate Kode Otomatis">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tanggal Mulai / Masuk *</label>
+                        <input type="date" id="tanggal_masuk" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Deadline Tahap Ini *</label>
+                        <input type="date" id="deadline" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div id="dateFieldWrapper">
+                        <label id="dateFieldLabel" class="block font-bold text-slate-700 mb-1">Tanggal Kirim Sampel</label>
+                        <input type="date" id="tanggal_pengesahan" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Tanggal Mulai / Masuk *</label>
-                    <input type="date" id="tanggal_masuk" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block font-bold text-slate-700 mb-1">Deskripsi Permintaan / Spesifikasi</label>
+                    <textarea id="deskripsi" rows="3" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Detail tekstur, warna, aroma, target pH, viskositas, atau catatan khusus..."></textarea>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Deadline Tahap Ini *</label>
-                    <input type="date" id="deadline" required class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeProjectModal()" class="px-4 py-2.5 border border-slate-300 rounded-xl text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" id="btnSaveProject" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition flex items-center space-x-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Simpan ke Supabase</span>
+                    </button>
                 </div>
-                <div id="tanggalKirimWrapper">
-                    <label class="block font-bold text-slate-700 mb-1">Tanggal Kirim Sampel</label>
-                    <input type="date" id="tanggal_kirim" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
-                </div>
-                <div id="tanggalSelesaiWrapper" class="hidden">
-                    <label class="block font-bold text-slate-700 mb-1">Tanggal Selesai Tahap</label>
-                    <input type="date" id="tanggal_selesai" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">
-                </div>
-            </div>
-
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Deskripsi Permintaan / Spesifikasi</label>
-                <textarea id="deskripsi" rows="3" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Detail tekstur, warna, aroma, target pH, viskositas, atau catatan khusus..."></textarea>
-            </div>
-
-            <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeProjectModal()" class="px-4 py-2.5 border border-slate-300 rounded-xl text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
-                <button type="submit" id="btnSaveProject" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition flex items-center space-x-2">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span>Simpan ke Supabase</span>
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL 2: DETAIL PROJECT, LOG HARIAN & TRANSISI TAHAP -->
-<div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto" id="detailModalContent">
-        <!-- Injected by JS -->
-    </div>
-</div>
-
-<!-- MODAL 3: AJUKAN REVISI SAMPEL ATAU KUNCI FORMULA FIX / LANJUT TAHAP -->
-<div id="advanceStageModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
-        <div class="flex justify-between items-center border-b pb-3">
-            <h3 id="advanceModalTitle" class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-code-branch text-indigo-600 mr-1.5"></i> Lanjut Tahap / Revisi Sampel</h3>
-            <button onclick="closeAdvanceModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </form>
         </div>
-        <p id="advanceModalDesc" class="text-xs bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-800">
-            Tahap saat ini beserta <strong>Kode Formula</strong>, <strong>Tanggal Masuk</strong>, dan tanggal selesai/kirim akan dikunci otomatis ke dalam <em>Timeline Riwayat Tahapan</em> sebelum memulai tahap baru.
-        </p>
-        <form onsubmit="confirmAdvanceStage(event)" class="space-y-3 text-xs">
-            <input type="hidden" id="advanceProjectId">
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Pilih Tahap Berikutnya *</label>
-                <select id="advanceNextStage" onchange="suggestNextFormulaCode()" class="w-full border border-slate-300 rounded-xl p-2.5 font-semibold text-indigo-900">
-                    <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
-                        <option value="Revisi ke-1">Revisi ke-1 (Kirim Sampel Revisi 1)</option>
-                        <option value="Revisi ke-2">Revisi ke-2 (Kirim Sampel Revisi 2)</option>
-                        <option value="Revisi ke-3">Revisi ke-3 (Kirim Sampel Revisi 3)</option>
-                    </optgroup>
-                    <optgroup label="Fase 2: Formula Fix (Internal)">
-                        <option value="Hitung HPP/CORM">Hitung HPP/CORM (Kunci Formula)</option>
-                        <option value="Stability Testing">Stability Testing</option>
-                        <option value="Master Formula">Master Formula</option>
-                        <option value="Uji Validasi">Uji Validasi</option>
-                        <option value="Pembuatan CPB">Pembuatan CPB</option>
-                        <option value="Produksi Mixing">Produksi Mixing</option>
-                    </optgroup>
-                </select>
-            </div>
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Kode Formula / Dokumen Baru *</label>
-                <input type="text" id="advanceNewCode" required class="w-full font-mono-code border border-slate-300 rounded-xl p-2.5">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Tanggal Mulai Tahap Baru *</label>
-                    <input type="date" id="advanceNewEntryDate" required class="w-full border border-slate-300 rounded-xl p-2.5">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Deadline Tahap Baru *</label>
-                    <input type="date" id="advanceNewDeadline" required class="w-full border border-slate-300 rounded-xl p-2.5">
-                </div>
-            </div>
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Catatan / Keterangan Tahap Baru *</label>
-                <textarea id="advanceNotes" rows="2" required class="w-full border border-slate-300 rounded-xl p-2.5" placeholder="Cth: Selesai uji stabilitas, lanjut pembuatan master formula..."></textarea>
-            </div>
-            <div class="flex justify-end space-x-2 pt-3 border-t">
-                <button type="button" onclick="closeAdvanceModal()" class="px-4 py-2 border rounded-xl text-slate-600 font-semibold">Batal</button>
-                <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow">Arsipkan & Lanjutkan</button>
-            </div>
-        </form>
     </div>
-</div>
 
-<script>
-    // ==========================================
-    // 1. KONFIGURASI SUPABASE CLOUD ANDA
-    // ==========================================
-    const SUPABASE_URL = 'https://llmgsxmkehwwxeorjpev.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_FX9FZlZGczD7B3Hp6X_ksQ_GQOg8io6';
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    <!-- MODAL 2: DETAIL PROJECT, LOG HARIAN & TRANSISI TAHAP -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto" id="detailModalContent">
+            <!-- Injected by JS -->
+        </div>
+    </div>
 
-    const SAMPLE_STAGES = ["Sampel Pertama", "Revisi ke-1", "Revisi ke-2", "Revisi ke-3"];
-    const FIXED_STAGES = ["Hitung HPP/CORM", "Stability Testing", "Master Formula", "Uji Validasi", "Pembuatan CPB", "Produksi Mixing"];
-    const STAGES = [...SAMPLE_STAGES, ...FIXED_STAGES];
+    <!-- MODAL 3: AJUKAN REVISI / KUNCI FORMULA / LANJUT TAHAP -->
+    <div id="advanceStageModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="advanceModalTitle" class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-code-branch text-indigo-600 mr-1.5"></i> Lanjut Tahap Berikutnya</h3>
+                <button onclick="closeAdvanceModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p id="advanceModalDesc" class="text-xs bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-800">
+                Tahap saat ini beserta <strong>Kode Formula</strong>, <strong>Tanggal Masuk</strong>, dan <strong>Tanggal Selesai/Kirim</strong> akan diarsipkan otomatis ke dalam <em>Timeline Riwayat Tahapan</em>.
+            </p>
+            <form onsubmit="confirmAdvanceStage(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="advanceProjectId">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pilih Tahap Berikutnya *</label>
+                    <select id="advanceNextStage" onchange="suggestNextFormulaCode()" class="w-full border border-slate-300 rounded-xl p-2.5 font-semibold text-indigo-900">
+                        <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
+                            <option value="Revisi ke-1">Revisi ke-1 (Kirim Sampel)</option>
+                            <option value="Revisi ke-2">Revisi ke-2 (Kirim Sampel)</option>
+                            <option value="Revisi ke-3">Revisi ke-3 (Kirim Sampel)</option>
+                        </optgroup>
+                        <optgroup label="Fase 2: Formula Fix (Tanggal Selesai & Deadline)">
+                            <option value="Hitung HPP/CORM">Hitung HPP/CORM (Kunci Formula)</option>
+                            <option value="Stability Testing">Stability Testing</option>
+                            <option value="Master Formula">Master Formula</option>
+                            <option value="Uji Validasi">Uji Validasi</option>
+                            <option value="Pembuatan CPB">Pembuatan CPB</option>
+                            <option value="Produksi Mixing">Produksi Mixing</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kode Formula / Dokumen Baru *</label>
+                    <input type="text" id="advanceNewCode" required class="w-full font-mono-code border border-slate-300 rounded-xl p-2.5">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tanggal Mulai Tahap Baru *</label>
+                        <input type="date" id="advanceNewEntryDate" required class="w-full border border-slate-300 rounded-xl p-2.5">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Deadline Tahap Baru *</label>
+                        <input type="date" id="advanceNewDeadline" required class="w-full border border-slate-300 rounded-xl p-2.5">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Catatan Keterangan / Hasil Tahap *</label>
+                    <textarea id="advanceNotes" rows="2" required class="w-full border border-slate-300 rounded-xl p-2.5" placeholder="Cth: Hasil stabtest suhu ruang stabil, lanjut pembuatan Master Formula..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t">
+                    <button type="button" onclick="closeAdvanceModal()" class="px-4 py-2 border rounded-xl text-slate-600 font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow">Arsipkan & Lanjutkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    const STAGE_COLORS = {
-        "Sampel Pertama": "#6366f1",
-        "Revisi ke-1": "#f59e0b",
-        "Revisi ke-2": "#f97316",
-        "Revisi ke-3": "#ef4444",
-        "Hitung HPP/CORM": "#ec4899",
-        "Stability Testing": "#14b8a6",
-        "Master Formula": "#8b5cf6",
-        "Uji Validasi": "#0ea5e9",
-        "Pembuatan CPB": "#06b6d4",
-        "Produksi Mixing": "#10b981"
-    };
+    <script>
+        // ==========================================
+        // 1. KONFIGURASI SUPABASE CLOUD ANDA
+        // ==========================================
+        const SUPABASE_URL = 'https://llmgsxmkehwwxeorjpev.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_FX9FZlZGczD7B3Hp6X_ksQ_GQOg8io6';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function isSampleStage(kategori) {
-        return SAMPLE_STAGES.includes(kategori);
-    }
+        const SAMPLE_STAGES = ["Sampel Pertama", "Revisi ke-1", "Revisi ke-2", "Revisi ke-3"];
+        const FIXED_STAGES = ["Hitung HPP/CORM", "Stability Testing", "Master Formula", "Uji Validasi", "Pembuatan CPB", "Produksi Mixing"];
+        const STAGES = [...SAMPLE_STAGES, ...FIXED_STAGES];
 
-    let projects = [];
-    let quickTodos = JSON.parse(localStorage.getItem('rnd_quick_todos') || '[]');
-    let currentCalDate = new Date();
-
-    // ==========================================
-    // 2. SINKRONISASI DATA SUPABASE
-    // ==========================================
-    async function fetchProjectsFromCloud() {
-        const syncIcon = document.getElementById('syncIcon');
-        if (syncIcon) syncIcon.classList.add('fa-spin');
-        try {
-            const { data, error } = await _supabase
-                .from('projects')
-                .select('*')
-                .order('created_at', { ascending: false });
-            if (error) throw error;
-            projects = (data || []).map(p => {
-                const normalizedKat = p.kategori === 'Validasi' ? 'Uji Validasi' : p.kategori;
-                return {
-                    ...p,
-                    kategori: normalizedKat,
-                    progres_harian: Array.isArray(p.progres_harian) ? p.progres_harian : [],
-                    timeline_history: Array.isArray(p.timeline_history) ? p.timeline_history : [],
-                    todo_list: Array.isArray(p.todo_list) ? p.todo_list : []
-                };
-            });
-            renderAllViews();
-        } catch (err) {
-            console.error('Supabase fetch error:', err);
-            alert('Gagal memuat data dari Supabase: ' + err.message);
-        } finally {
-            if (syncIcon) syncIcon.classList.remove('fa-spin');
-        }
-    }
-
-    async function saveProjectToSupabase(e) {
-        e.preventDefault();
-        const btn = document.getElementById('btnSaveProject');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
-
-        const editId = document.getElementById('editProjectId').value;
-        const kat = document.getElementById('kategori').value;
-        const samplePhase = isSampleStage(kat);
-        const tglKirim = samplePhase ? (document.getElementById('tanggal_kirim').value || null) : null;
-        const tglSelesai = !samplePhase ? (document.getElementById('tanggal_selesai').value || null) : null;
-
-        const payload = {
-            nama_project: document.getElementById('nama_project').value.trim(),
-            nama_sampel: document.getElementById('nama_sampel').value.trim(),
-            nama_cust: document.getElementById('nama_cust').value.trim(),
-            nama_pic: document.getElementById('nama_pic').value.trim(),
-            kategori: kat,
-            kode_formula: document.getElementById('kode_formula').value.trim(),
-            tanggal_masuk: document.getElementById('tanggal_masuk').value,
-            deadline: document.getElementById('deadline').value,
-            tanggal_kirim: tglKirim,
-            tanggal_selesai: tglSelesai,
-            status_kirim: samplePhase ? (tglKirim ? 'Sudah Kirim' : 'Belum Kirim') : (tglSelesai ? 'Selesai Tahap' : 'Dalam Proses Internal'),
-            deskripsi: document.getElementById('deskripsi').value.trim()
+        const STAGE_COLORS = {
+            "Sampel Pertama": "#6366f1",
+            "Revisi ke-1": "#f59e0b",
+            "Revisi ke-2": "#f97316",
+            "Revisi ke-3": "#ef4444",
+            "Hitung HPP/CORM": "#ec4899",
+            "Stability Testing": "#14b8a6",
+            "Master Formula": "#8b5cf6",
+            "Uji Validasi": "#0ea5e9",
+            "Pembuatan CPB": "#06b6d4",
+            "Produksi Mixing": "#10b981"
         };
 
-        try {
-            if (editId) {
-                const { error } = await _supabase.from('projects').update(payload).eq('id', editId);
+        function isSampleStage(kategori) {
+            return SAMPLE_STAGES.includes(kategori);
+        }
+
+        let projects = [];
+        let quickTodos = JSON.parse(localStorage.getItem('rnd_quick_todos') || '[]');
+        let currentCalDate = new Date();
+
+        // ==========================================
+        // 2. SINKRONISASI DATA SUPABASE
+        // ==========================================
+        async function fetchProjectsFromCloud() {
+            const syncIcon = document.getElementById('syncIcon');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+            try {
+                const { data, error } = await _supabase
+                    .from('projects')
+                    .select('*')
+                    .order('created_at', { ascending: false });
                 if (error) throw error;
-            } else {
-                payload.id = 'PRJ-' + Date.now();
-                payload.progres_harian = [{
-                    tanggal: new Date().toLocaleString('id-ID'),
-                    catatan: `Project dibuat pada tahap ${payload.kategori} (${payload.kode_formula})`
-                }];
-                payload.timeline_history = [];
-                payload.todo_list = [];
-                const { error } = await _supabase.from('projects').insert([payload]);
-                if (error) throw error;
+                projects = (data || []).map(p => {
+                    const normalizedKat = p.kategori === 'Validasi' ? 'Uji Validasi' : p.kategori;
+                    return {
+                        ...p,
+                        kategori: normalizedKat,
+                        progres_harian: Array.isArray(p.progres_harian) ? p.progres_harian : [],
+                        timeline_history: Array.isArray(p.timeline_history) ? p.timeline_history : [],
+                        todo_list: Array.isArray(p.todo_list) ? p.todo_list : []
+                    };
+                });
+                renderAllViews();
+            } catch (err) {
+                console.error('Supabase fetch error:', err);
+                alert('Gagal memuat data dari Supabase: ' + err.message);
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
-            closeProjectModal();
-            await fetchProjectsFromCloud();
-        } catch (err) {
-            alert('Gagal menyimpan ke Supabase: ' + err.message);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Simpan ke Supabase</span>';
         }
-    }
 
-    async function deleteProjectFromSupabase(id) {
-        if (!confirm('Hapus permanen project ini dari database Supabase?')) return;
-        try {
-            const { error } = await _supabase.from('projects').delete().eq('id', id);
-            if (error) throw error;
-            closeDetailModal();
-            await fetchProjectsFromCloud();
-        } catch (err) {
-            alert('Gagal menghapus: ' + err.message);
+        async function saveProjectToSupabase(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveProject');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+
+            const editId = document.getElementById('editProjectId').value;
+            const kat = document.getElementById('kategori').value;
+            const samplePhase = isSampleStage(kat);
+            const valInput = document.getElementById('tanggal_pengesahan').value || null;
+
+            const payload = {
+                nama_project: document.getElementById('nama_project').value.trim(),
+                nama_sampel: document.getElementById('nama_sampel').value.trim(),
+                nama_cust: document.getElementById('nama_cust').value.trim(),
+                nama_pic: document.getElementById('nama_pic').value.trim(),
+                kategori: kat,
+                kode_formula: document.getElementById('kode_formula').value.trim(),
+                tanggal_masuk: document.getElementById('tanggal_masuk').value,
+                deadline: document.getElementById('deadline').value,
+                tanggal_kirim: samplePhase ? valInput : null,
+                tanggal_selesai: !samplePhase ? valInput : null,
+                status_kirim: samplePhase ? (valInput ? 'Sudah Kirim' : 'Belum Kirim') : (valInput ? 'Selesai Tahap' : 'Dalam Pengerjaan'),
+                deskripsi: document.getElementById('deskripsi').value.trim()
+            };
+
+            try {
+                if (editId) {
+                    const { error } = await _supabase.from('projects').update(payload).eq('id', editId);
+                    if (error) throw error;
+                } else {
+                    payload.id = 'PRJ-' + Date.now();
+                    payload.progres_harian = [{
+                        tanggal: new Date().toLocaleString('id-ID'),
+                        catatan: `Project dibuat pada tahap ${payload.kategori} (${payload.kode_formula})`
+                    }];
+                    payload.timeline_history = [];
+                    payload.todo_list = [];
+                    const { error } = await _supabase.from('projects').insert([payload]);
+                    if (error) throw error;
+                }
+                closeProjectModal();
+                await fetchProjectsFromCloud();
+            } catch (err) {
+                alert('Gagal menyimpan ke Supabase: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Simpan ke Supabase</span>';
+            }
         }
-    }
 
-    // ==========================================
-    // 3. NAVIGASI TAB & HELPER
-    // ==========================================
-    function switchTab(tabName) {
-        document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-        document.getElementById('view-' + tabName).classList.remove('hidden');
-
-        document.querySelectorAll('.nav-tab').forEach(btn => {
-            btn.classList.remove('border-cyan-400', 'text-cyan-300', 'font-bold');
-            btn.classList.add('border-transparent', 'text-slate-400', 'font-semibold');
-        });
-        const activeBtn = document.getElementById('tab-' + tabName);
-        activeBtn.classList.remove('border-transparent', 'text-slate-400', 'font-semibold');
-        activeBtn.classList.add('border-cyan-400', 'text-cyan-300', 'font-bold');
-
-        if (tabName === 'planner') renderCalendar();
-    }
-
-    function getDaysDiff(deadlineStr) {
-        if (!deadlineStr) return 999;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const dl = new Date(deadlineStr + 'T00:00:00');
-        return Math.ceil((dl - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function toggleStageFields() {
-        const kat = document.getElementById('kategori').value;
-        const kirimWrapper = document.getElementById('tanggalKirimWrapper');
-        const selesaiWrapper = document.getElementById('tanggalSelesaiWrapper');
-        if (isSampleStage(kat)) {
-            kirimWrapper.classList.remove('hidden');
-            selesaiWrapper.classList.add('hidden');
-            document.getElementById('tanggal_selesai').value = '';
-        } else {
-            kirimWrapper.classList.add('hidden');
-            selesaiWrapper.classList.remove('hidden');
-            document.getElementById('tanggal_kirim').value = '';
+        async function deleteProjectFromSupabase(id) {
+            if (!confirm('Hapus permanen project ini dari database Supabase?')) return;
+            try {
+                const { error } = await _supabase.from('projects').delete().eq('id', id);
+                if (error) throw error;
+                closeDetailModal();
+                await fetchProjectsFromCloud();
+            } catch (err) {
+                alert('Gagal menghapus: ' + err.message);
+            }
         }
-    }
 
-    function autoGenerateFormulaCode() {
-        const kat = document.getElementById('kategori').value;
-        const sampel = document.getElementById('nama_sampel').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'LAB';
-        const rand = String(Math.floor(100 + Math.random() * 900));
-        let prefix = 'FRM';
-        if (kat === 'Revisi ke-1') prefix = 'REV1';
-        else if (kat === 'Revisi ke-2') prefix = 'REV2';
-        else if (kat === 'Revisi ke-3') prefix = 'REV3';
-        else if (kat === 'Hitung HPP/CORM') prefix = 'FIX';
-        else if (kat === 'Stability Testing') prefix = 'STB';
-        else if (kat === 'Master Formula') prefix = 'MF';
-        else if (kat === 'Uji Validasi') prefix = 'VAL';
-        else if (kat === 'Pembuatan CPB') prefix = 'CPB';
-        else if (kat === 'Produksi Mixing') prefix = 'MIX';
-        document.getElementById('kode_formula').value = `${prefix}-${sampel}-${rand}`;
-    }
+        // ==========================================
+        // 3. NAVIGASI TAB & HELPER
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabName).classList.remove('hidden');
 
-    function isProjectStepDone(p) {
-        if (isSampleStage(p.kategori)) {
-            return Boolean(p.tanggal_kirim);
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('border-cyan-400', 'text-cyan-300', 'font-bold');
+                btn.classList.add('border-transparent', 'text-slate-400', 'font-semibold');
+            });
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400', 'font-semibold');
+            activeBtn.classList.add('border-cyan-400', 'text-cyan-300', 'font-bold');
+
+            if (tabName === 'planner') renderCalendar();
         }
-        return Boolean(p.tanggal_selesai) || p.kategori === 'Produksi Mixing';
-    }
 
-    // ==========================================
-    // 4. RENDER SEMUA TAMPILAN
-    // ==========================================
-    function renderAllViews() {
-        renderDeadlineAlert();
-        renderKPIAndCharts();
-        renderTodoList();
-        renderProjectCards();
-        renderCalendar();
-        renderPipeline();
-    }
-
-    function renderDeadlineAlert() {
-        const banner = document.getElementById('deadlineAlertBanner');
-        const urgentProjects = projects.filter(p => !isProjectStepDone(p) && getDaysDiff(p.deadline) <= 3);
-        if (urgentProjects.length === 0) {
-            banner.classList.add('hidden');
-            return;
+        function getDaysDiff(deadlineStr) {
+            if (!deadlineStr) return 999;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dl = new Date(deadlineStr + 'T00:00:00');
+            return Math.ceil((dl - today) / (1000 * 60 * 60 * 24));
         }
-        banner.classList.remove('hidden');
-        const overdueCount = urgentProjects.filter(p => getDaysDiff(p.deadline) < 0).length;
-        banner.className = overdueCount > 0
-            ? 'rounded-2xl p-4 border shadow-sm bg-rose-50 border-rose-200 text-rose-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3'
-            : 'rounded-2xl p-4 border shadow-sm bg-amber-50 border-amber-200 text-amber-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3';
 
-        const listHtml = urgentProjects.slice(0, 3).map(p => {
-            const diff = getDaysDiff(p.deadline);
-            const badge = diff < 0 ? `Terlewat ${Math.abs(diff)} hari` : (diff === 0 ? 'HARI INI!' : `H-${diff}`);
-            return `<span class="inline-block bg-white/80 border border-current/20 px-2.5 py-0.5 rounded-lg text-xs font-bold mr-1.5 mb-1">${p.nama_sampel} [${p.kategori}] (${badge})</span>`;
-        }).join('');
+        function toggleStageFields() {
+            const kat = document.getElementById('kategori').value;
+            const labelEl = document.getElementById('dateFieldLabel');
+            const inputEl = document.getElementById('tanggal_pengesahan');
+            
+            if (isSampleStage(kat)) {
+                labelEl.innerText = "Tanggal Kirim Sampel";
+                inputEl.placeholder = "";
+            } else {
+                labelEl.innerText = "Tanggal Selesai Tahap";
+                inputEl.placeholder = "";
+            }
+        }
 
-        banner.innerHTML = `
-            <div class="flex items-start space-x-3">
-                <i class="fa-solid fa-triangle-exclamation text-xl mt-0.5 ${overdueCount > 0 ? 'text-rose-600' : 'text-amber-600'}"></i>
-                <div>
-                    <h4 class="font-extrabold text-sm">Peringatan Deadline R&D (${urgentProjects.length} Project Perlu Perhatian)</h4>
-                    <div class="mt-1">${listHtml}</div>
+        function autoGenerateFormulaCode() {
+            const kat = document.getElementById('kategori').value;
+            const sampel = document.getElementById('nama_sampel').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'LAB';
+            const rand = String(Math.floor(100 + Math.random() * 900));
+            let prefix = 'FRM';
+            if (kat === 'Revisi ke-1') prefix = 'REV1';
+            else if (kat === 'Revisi ke-2') prefix = 'REV2';
+            else if (kat === 'Revisi ke-3') prefix = 'REV3';
+            else if (kat === 'Hitung HPP/CORM') prefix = 'FIX';
+            else if (kat === 'Stability Testing') prefix = 'STB';
+            else if (kat === 'Master Formula') prefix = 'MF';
+            else if (kat === 'Uji Validasi') prefix = 'VAL';
+            else if (kat === 'Pembuatan CPB') prefix = 'CPB';
+            else if (kat === 'Produksi Mixing') prefix = 'MIX';
+            document.getElementById('kode_formula').value = `${prefix}-${sampel}-${rand}`;
+        }
+
+        function isProjectStepDone(p) {
+            if (isSampleStage(p.kategori)) {
+                return Boolean(p.tanggal_kirim);
+            }
+            return Boolean(p.tanggal_selesai) || p.kategori === 'Produksi Mixing';
+        }
+
+        // ==========================================
+        // 4. RENDER SEMUA TAMPILAN
+        // ==========================================
+        function renderAllViews() {
+            renderDeadlineAlert();
+            renderKPIAndCharts();
+            renderTodoList();
+            renderProjectCards();
+            renderCalendar();
+            renderPipeline();
+        }
+
+        function renderDeadlineAlert() {
+            const banner = document.getElementById('deadlineAlertBanner');
+            const urgentProjects = projects.filter(p => !isProjectStepDone(p) && getDaysDiff(p.deadline) <= 3);
+            if (urgentProjects.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            const overdueCount = urgentProjects.filter(p => getDaysDiff(p.deadline) < 0).length;
+            banner.className = overdueCount > 0
+                ? 'rounded-2xl p-4 border shadow-sm bg-rose-50 border-rose-200 text-rose-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3'
+                : 'rounded-2xl p-4 border shadow-sm bg-amber-50 border-amber-200 text-amber-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3';
+
+            const listHtml = urgentProjects.slice(0, 3).map(p => {
+                const diff = getDaysDiff(p.deadline);
+                const badge = diff < 0 ? `Terlewat ${Math.abs(diff)} hari` : (diff === 0 ? 'HARI INI!' : `H-${diff}`);
+                return `<span class="inline-block bg-white/80 border border-current/20 px-2.5 py-0.5 rounded-lg text-xs font-bold mr-1.5 mb-1">${p.nama_sampel} [${p.kategori}] (${badge})</span>`;
+            }).join('');
+
+            banner.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <i class="fa-solid fa-triangle-exclamation text-xl mt-0.5 ${overdueCount > 0 ? 'text-rose-600' : 'text-amber-600'}"></i>
+                    <div>
+                        <h4 class="font-extrabold text-sm">Peringatan Deadline R&D (${urgentProjects.length} Project Perlu Perhatian)</h4>
+                        <div class="mt-1">${listHtml}</div>
+                    </div>
                 </div>
-            </div>
-            <button onclick="switchTab('planner')" class="bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-800 whitespace-nowrap">
-                Cek Kalender
-            </button>
-        `;
-    }
-
-    function renderKPIAndCharts() {
-        const total = projects.length;
-        const revisi = projects.filter(p => ['Revisi ke-1', 'Revisi ke-2', 'Revisi ke-3'].includes(p.kategori)).length;
-        const fixedCount = projects.filter(p => FIXED_STAGES.includes(p.kategori)).length;
-        const urgent = projects.filter(p => !isProjectStepDone(p) && getDaysDiff(p.deadline) <= 3).length;
-        const doneCount = projects.filter(p => isProjectStepDone(p)).length;
-
-        document.getElementById('kpiTotal').innerText = total;
-        document.getElementById('kpiRevisi').innerText = revisi;
-        document.getElementById('kpiFixed').innerText = fixedCount;
-        document.getElementById('kpiUrgent').innerText = urgent;
-        document.getElementById('statDone').innerText = doneCount;
-        document.getElementById('statPending').innerText = Math.max(0, total - doneCount);
-
-        const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-        const circumference = 314.16;
-        const offset = circumference - (pct / 100) * circumference;
-        document.getElementById('progressRingCircle').style.strokeDashoffset = offset;
-        document.getElementById('progressPercentText').innerText = pct + '%';
-        document.getElementById('progressSubText').innerText = `${doneCount} dari ${total} selesai`;
-
-        const donutSvg = document.getElementById('categoryDonutSvg');
-        const legendEl = document.getElementById('categoryLegend');
-        if (total === 0) {
-            donutSvg.innerHTML = `<circle cx="60" cy="60" r="45" stroke="#e2e8f0" stroke-width="18" fill="none" />`;
-            legendEl.innerHTML = `<span class="text-slate-400 col-span-2 text-center">Belum ada data project</span>`;
-            return;
+                <button onclick="switchTab('planner')" class="bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-800 whitespace-nowrap">
+                    Cek Kalender
+                </button>
+            `;
         }
 
-        let cumulativePct = 0;
-        const r = 45;
-        const circ = 2 * Math.PI * r;
-        let circlesHtml = '';
-        let legendHtml = '';
+        function renderKPIAndCharts() {
+            const total = projects.length;
+            const revisi = projects.filter(p => ['Revisi ke-1', 'Revisi ke-2', 'Revisi ke-3'].includes(p.kategori)).length;
+            const fixedCount = projects.filter(p => FIXED_STAGES.includes(p.kategori)).length;
+            const urgent = projects.filter(p => !isProjectStepDone(p) && getDaysDiff(p.deadline) <= 3).length;
+            const doneCount = projects.filter(p => isProjectStepDone(p)).length;
 
-        STAGES.forEach(stage => {
-            const count = projects.filter(p => p.kategori === stage).length;
-            if (count > 0) {
-                const slicePct = count / total;
-                const dashArray = `${slicePct * circ} ${circ}`;
-                const dashOffset = -cumulativePct * circ;
-                cumulativePct += slicePct;
-                const color = STAGE_COLORS[stage] || '#6366f1';
+            document.getElementById('kpiTotal').innerText = total;
+            document.getElementById('kpiRevisi').innerText = revisi;
+            document.getElementById('kpiFixed').innerText = fixedCount;
+            document.getElementById('kpiUrgent').innerText = urgent;
+            document.getElementById('statDone').innerText = doneCount;
+            document.getElementById('statPending').innerText = Math.max(0, total - doneCount);
 
-                circlesHtml += `<circle cx="60" cy="60" r="${r}" stroke="${color}" stroke-width="18" fill="none"
-                    stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" />`;
-                legendHtml += `
-                    <div class="flex items-center justify-between">
-                        <span class="flex items-center truncate"><span class="w-2 h-2 rounded-full mr-1.5 flex-shrink-0" style="background:${color}"></span><span class="truncate">${stage}</span></span>
-                        <span class="font-bold text-slate-700 ml-1">${count}</span>
+            const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+            const circumference = 314.16;
+            const offset = circumference - (pct / 100) * circumference;
+            document.getElementById('progressRingCircle').style.strokeDashoffset = offset;
+            document.getElementById('progressPercentText').innerText = pct + '%';
+            document.getElementById('progressSubText').innerText = `${doneCount} dari ${total} selesai`;
+
+            const donutSvg = document.getElementById('categoryDonutSvg');
+            const legendEl = document.getElementById('categoryLegend');
+            if (total === 0) {
+                donutSvg.innerHTML = `<circle cx="60" cy="60" r="45" stroke="#e2e8f0" stroke-width="18" fill="none" />`;
+                legendEl.innerHTML = `<span class="text-slate-400 col-span-2 text-center">Belum ada data project</span>`;
+                return;
+            }
+
+            let cumulativePct = 0;
+            const r = 45;
+            const circ = 2 * Math.PI * r;
+            let circlesHtml = '';
+            let legendHtml = '';
+
+            STAGES.forEach(stage => {
+                const count = projects.filter(p => p.kategori === stage).length;
+                if (count > 0) {
+                    const slicePct = count / total;
+                    const dashArray = `${slicePct * circ} ${circ}`;
+                    const dashOffset = -cumulativePct * circ;
+                    cumulativePct += slicePct;
+                    const color = STAGE_COLORS[stage] || '#6366f1';
+
+                    circlesHtml += `<circle cx="60" cy="60" r="${r}" stroke="${color}" stroke-width="18" fill="none"
+                        stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" />`;
+                    legendHtml += `
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center truncate"><span class="w-2 h-2 rounded-full mr-1.5 flex-shrink-0" style="background:${color}"></span><span class="truncate">${stage}</span></span>
+                            <span class="font-bold text-slate-700 ml-1">${count}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            donutSvg.innerHTML = circlesHtml;
+            legendEl.innerHTML = legendHtml;
+        }
+
+        // ==========================================
+        // 5. TO-DO LIST HARIAN LAB
+        // ==========================================
+        function addQuickTodo(e) {
+            e.preventDefault();
+            const input = document.getElementById('newTodoInput');
+            if (!input.value.trim()) return;
+            quickTodos.unshift({ id: Date.now(), text: input.value.trim(), done: false });
+            localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
+            input.value = '';
+            renderTodoList();
+        }
+
+        function toggleQuickTodo(id) {
+            quickTodos = quickTodos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+            localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
+            renderTodoList();
+        }
+
+        function deleteQuickTodo(id) {
+            quickTodos = quickTodos.filter(t => t.id !== id);
+            localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
+            renderTodoList();
+        }
+
+        function renderTodoList() {
+            const container = document.getElementById('todoListContainer');
+            const doneCount = quickTodos.filter(t => t.done).length;
+            document.getElementById('todoCounter').innerText = `${doneCount}/${quickTodos.length}`;
+
+            if (quickTodos.length === 0) {
+                container.innerHTML = `<li class="text-center text-slate-400 py-6">Belum ada tugas harian lab. Tambahkan di atas!</li>`;
+                return;
+            }
+            container.innerHTML = quickTodos.map(t => `
+                <li class="flex items-center justify-between p-2 rounded-xl border ${t.done ? 'bg-slate-50 border-slate-100 text-slate-400 line-through' : 'bg-white border-slate-200 text-slate-700'}">
+                    <label class="flex items-center space-x-2 cursor-pointer flex-1 truncate">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleQuickTodo(${t.id})" class="rounded text-indigo-600 focus:ring-0">
+                        <span class="truncate">${t.text}</span>
+                    </label>
+                    <button onclick="deleteQuickTodo(${t.id})" class="text-slate-400 hover:text-rose-500 ml-2"><i class="fa-solid fa-xmark"></i></button>
+                </li>
+            `).join('');
+        }
+
+        // ==========================================
+        // 6. RENDER PROJECT CARDS
+        // ==========================================
+        function buildProjectCardHtml(p) {
+            const diff = getDaysDiff(p.deadline);
+            const color = STAGE_COLORS[p.kategori] || '#6366f1';
+            const samplePhase = isSampleStage(p.kategori);
+            const stepDone = isProjectStepDone(p);
+            const revCount = (p.timeline_history || []).length;
+
+            let deadlineBadge = `<span class="text-slate-500"><i class="fa-regular fa-clock mr-1"></i>DL: ${p.deadline}</span>`;
+            if (!stepDone) {
+                if (diff < 0) deadlineBadge = `<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Overdue (${p.deadline})</span>`;
+                else if (diff <= 3) deadlineBadge = `<span class="text-amber-600 font-bold"><i class="fa-solid fa-bell mr-1"></i>H-${diff} (${p.deadline})</span>`;
+            }
+
+            let statusPill = '';
+            if (samplePhase) {
+                statusPill = p.tanggal_kirim
+                    ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>Kirim: ${p.tanggal_kirim}</span>`
+                    : `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md font-medium text-[11px]">Belum Kirim</span>`;
+            } else {
+                statusPill = p.tanggal_selesai
+                    ? `<span class="bg-cyan-50 text-cyan-800 border border-cyan-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Selesai: ${p.tanggal_selesai}</span>`
+                    : `<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium text-[11px]">Proses (DL: ${p.deadline})</span>`;
+            }
+
+            return `
+                <div onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md hover:border-indigo-300 transition cursor-pointer flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-sm" style="background:${color}">${p.kategori}</span>
+                            <span class="font-mono-code text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">${p.kode_formula || 'NO-CODE'}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-sm line-clamp-1">${p.nama_sampel}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-1">${p.nama_project} • <strong class="text-slate-700">${p.nama_cust}</strong></p>
+                    </div>
+
+                    <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500"><i class="fa-solid fa-user-doctor text-indigo-500 mr-1"></i>${p.nama_pic}</span>
+                            ${statusPill}
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            ${deadlineBadge}
+                            ${revCount > 0 ? `<span class="text-indigo-600 font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${revCount} Riwayat</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProjectCards() {
+            const dashContainer = document.getElementById('dashboardProjectCards');
+            const allContainer = document.getElementById('allProjectCards');
+
+            if (projects.length === 0) {
+                const emptyState = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Belum ada project R&D di Supabase. Klik tombol <strong>+ Project Baru</strong> di kanan atas untuk memulai.</div>`;
+                dashContainer.innerHTML = emptyState;
+                allContainer.innerHTML = emptyState;
+                return;
+            }
+
+            dashContainer.innerHTML = projects.slice(0, 6).map(buildProjectCardHtml).join('');
+
+            const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const fKat = document.getElementById('filterKategori')?.value || 'ALL';
+            const fFase = document.getElementById('filterFase')?.value || 'ALL';
+
+            const filtered = projects.filter(p => {
+                const matchText = [p.nama_project, p.nama_sampel, p.nama_cust, p.nama_pic, p.kode_formula].join(' ').toLowerCase().includes(q);
+                const matchKat = fKat === 'ALL' || p.kategori === fKat;
+                const samplePhase = isSampleStage(p.kategori);
+                const matchFase = fFase === 'ALL' || (fFase === 'SAMPLE' && samplePhase) || (fFase === 'FIXED' && !samplePhase);
+                return matchText && matchKat && matchFase;
+            });
+
+            allContainer.innerHTML = filtered.length > 0
+                ? filtered.map(buildProjectCardHtml).join('')
+                : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Tidak ada project yang cocok dengan filter pencarian.</div>`;
+        }
+
+        // ==========================================
+        // 7. MONTHLY PLANNER / KALENDER
+        // ==========================================
+        function changeMonth(delta) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function resetToToday() {
+            currentCalDate = new Date();
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentCalDate.getFullYear();
+            const month = currentCalDate.getMonth();
+            const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            document.getElementById('calendarMonthYear').innerText = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="calendar-day border-r border-t border-slate-200 bg-slate-50/60 p-1.5"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = dateStr === todayStr;
+
+                const deadlines = projects.filter(p => p.deadline === dateStr);
+                const actionDates = projects.filter(p => (isSampleStage(p.kategori) && p.tanggal_kirim === dateStr) || (!isSampleStage(p.kategori) && p.tanggal_selesai === dateStr));
+
+                let eventsHtml = '';
+                deadlines.forEach(p => {
+                    eventsHtml += `<div onclick="openDetailModal('${p.id}')" class="mt-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold truncate cursor-pointer hover:bg-rose-200" title="Deadline [${p.kategori}]: ${p.nama_sampel}">
+                        <i class="fa-solid fa-flag text-[9px] mr-1"></i>DL: ${p.nama_sampel}
+                    </div>`;
+                });
+                actionDates.forEach(p => {
+                    const label = isSampleStage(p.kategori) ? 'Kirim' : 'Selesai';
+                    eventsHtml += `<div onclick="openDetailModal('${p.id}')" class="mt-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold truncate cursor-pointer hover:bg-emerald-200" title="${label}: ${p.nama_sampel}">
+                        <i class="fa-solid fa-circle-check text-[9px] mr-1"></i>${label}: ${p.nama_sampel}
+                    </div>`;
+                });
+
+                html += `
+                    <div class="calendar-day border-r border-t border-slate-200 p-1.5 flex flex-col">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold ${isToday ? 'bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center' : 'text-slate-700'}">${day}</span>
+                        </div>
+                        <div class="flex-1 overflow-y-auto">${eventsHtml}</div>
                     </div>
                 `;
             }
-        });
 
-        donutSvg.innerHTML = circlesHtml;
-        legendEl.innerHTML = legendHtml;
-    }
-
-    // ==========================================
-    // 5. TO-DO LIST HARIAN LAB
-    // ==========================================
-    function addQuickTodo(e) {
-        e.preventDefault();
-        const input = document.getElementById('newTodoInput');
-        if (!input.value.trim()) return;
-        quickTodos.unshift({ id: Date.now(), text: input.value.trim(), done: false });
-        localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
-        input.value = '';
-        renderTodoList();
-    }
-
-    function toggleQuickTodo(id) {
-        quickTodos = quickTodos.map(t => t.id === id ? { ...t, done: !t.done } : t);
-        localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
-        renderTodoList();
-    }
-
-    function deleteQuickTodo(id) {
-        quickTodos = quickTodos.filter(t => t.id !== id);
-        localStorage.setItem('rnd_quick_todos', JSON.stringify(quickTodos));
-        renderTodoList();
-    }
-
-    function renderTodoList() {
-        const container = document.getElementById('todoListContainer');
-        const doneCount = quickTodos.filter(t => t.done).length;
-        document.getElementById('todoCounter').innerText = `${doneCount}/${quickTodos.length}`;
-
-        if (quickTodos.length === 0) {
-            container.innerHTML = `<li class="text-center text-slate-400 py-6">Belum ada tugas harian lab. Tambahkan di atas!</li>`;
-            return;
-        }
-        container.innerHTML = quickTodos.map(t => `
-            <li class="flex items-center justify-between p-2 rounded-xl border ${t.done ? 'bg-slate-50 border-slate-100 text-slate-400 line-through' : 'bg-white border-slate-200 text-slate-700'}">
-                <label class="flex items-center space-x-2 cursor-pointer flex-1 truncate">
-                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleQuickTodo(${t.id})" class="rounded text-indigo-600 focus:ring-0">
-                    <span class="truncate">${t.text}</span>
-                </label>
-                <button onclick="deleteQuickTodo(${t.id})" class="text-slate-400 hover:text-rose-500 ml-2"><i class="fa-solid fa-xmark"></i></button>
-            </li>
-        `).join('');
-    }
-
-    // ==========================================
-    // 6. RENDER PROJECT CARDS
-    // ==========================================
-    function buildProjectCardHtml(p) {
-        const diff = getDaysDiff(p.deadline);
-        const color = STAGE_COLORS[p.kategori] || '#6366f1';
-        const samplePhase = isSampleStage(p.kategori);
-        const stepDone = isProjectStepDone(p);
-        const revCount = (p.timeline_history || []).length;
-
-        let deadlineBadge = `<span class="text-slate-500"><i class="fa-regular fa-clock mr-1"></i>DL: ${p.deadline}</span>`;
-        if (!stepDone) {
-            if (diff < 0) deadlineBadge = `<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Overdue (${p.deadline})</span>`;
-            else if (diff <= 3) deadlineBadge = `<span class="text-amber-600 font-bold"><i class="fa-solid fa-bell mr-1"></i>H-${diff} (${p.deadline})</span>`;
+            document.getElementById('calendarGrid').innerHTML = html;
         }
 
-        let statusPill = '';
-        if (samplePhase) {
-            statusPill = p.tanggal_kirim
-                ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>Kirim: ${p.tanggal_kirim}</span>`
-                : `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md font-medium text-[11px]">Belum Kirim</span>`;
-        } else {
-            statusPill = p.tanggal_selesai
-                ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Selesai: ${p.tanggal_selesai}</span>`
-                : `<span class="bg-cyan-50 text-cyan-800 border border-cyan-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-lock mr-1"></i>Internal</span>`;
-        }
-
-        return `
-            <div onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md hover:border-indigo-300 transition cursor-pointer flex flex-col justify-between space-y-3">
-                <div>
-                    <div class="flex justify-between items-start gap-2 mb-2">
-                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-sm" style="background:${color}">${p.kategori}</span>
-                        <span class="font-mono-code text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">${p.kode_formula || 'NO-CODE'}</span>
-                    </div>
-                    <h4 class="font-extrabold text-slate-800 text-sm line-clamp-1">${p.nama_sampel}</h4>
-                    <p class="text-xs text-slate-500 line-clamp-1">${p.nama_project} • <strong class="text-slate-700">${p.nama_cust}</strong></p>
-                </div>
-
-                <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
-                    <div class="flex justify-between items-center">
-                        <span class="text-slate-500"><i class="fa-solid fa-user-doctor text-indigo-500 mr-1"></i>${p.nama_pic}</span>
-                        ${statusPill}
-                    </div>
-                    <div class="flex justify-between items-center text-[11px]">
-                        ${deadlineBadge}
-                        ${revCount > 0 ? `<span class="text-indigo-600 font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${revCount} Riwayat</span>` : ''}
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    function renderProjectCards() {
-        const dashContainer = document.getElementById('dashboardProjectCards');
-        const allContainer = document.getElementById('allProjectCards');
-
-        if (projects.length === 0) {
-            const emptyState = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Belum ada project R&D di Supabase. Klik tombol <strong>+ Project Baru</strong> di kanan atas untuk memulai.</div>`;
-            dashContainer.innerHTML = emptyState;
-            allContainer.innerHTML = emptyState;
-            return;
-        }
-
-        dashContainer.innerHTML = projects.slice(0, 6).map(buildProjectCardHtml).join('');
-
-        const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
-        const fKat = document.getElementById('filterKategori')?.value || 'ALL';
-        const fFase = document.getElementById('filterFase')?.value || 'ALL';
-
-        const filtered = projects.filter(p => {
-            const matchText = [p.nama_project, p.nama_sampel, p.nama_cust, p.nama_pic, p.kode_formula].join(' ').toLowerCase().includes(q);
-            const matchKat = fKat === 'ALL' || p.kategori === fKat;
-            const samplePhase = isSampleStage(p.kategori);
-            const matchFase = fFase === 'ALL' || (fFase === 'SAMPLE' && samplePhase) || (fFase === 'FIXED' && !samplePhase);
-            return matchText && matchKat && matchFase;
-        });
-
-        allContainer.innerHTML = filtered.length > 0
-            ? filtered.map(buildProjectCardHtml).join('')
-            : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Tidak ada project yang cocok dengan filter pencarian.</div>`;
-    }
-
-    // ==========================================
-    // 7. MONTHLY PLANNER / KALENDER INTERAKTIF
-    // ==========================================
-    function changeMonth(delta) {
-        currentCalDate.setMonth(currentCalDate.getMonth() + delta);
-        renderCalendar();
-    }
-
-    function resetToToday() {
-        currentCalDate = new Date();
-        renderCalendar();
-    }
-
-    function renderCalendar() {
-        const year = currentCalDate.getFullYear();
-        const month = currentCalDate.getMonth();
-        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        document.getElementById('calendarMonthYear').innerText = `${monthNames[month]} ${year}`;
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const todayStr = new Date().toISOString().split('T')[0];
-
-        let html = '';
-        for (let i = 0; i < firstDay; i++) {
-            html += `<div class="calendar-day border-r border-t border-slate-200 bg-slate-50/60 p-1.5"></div>`;
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const isToday = dateStr === todayStr;
-
-            const deadlines = projects.filter(p => p.deadline === dateStr);
-            const completedItems = projects.filter(p => (isSampleStage(p.kategori) && p.tanggal_kirim === dateStr) || (!isSampleStage(p.kategori) && p.tanggal_selesai === dateStr));
-
-            let eventsHtml = '';
-            deadlines.forEach(p => {
-                eventsHtml += `<div onclick="openDetailModal('${p.id}')" class="mt-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold truncate cursor-pointer hover:bg-rose-200" title="Deadline [${p.kategori}]: ${p.nama_sampel}">
-                    <i class="fa-solid fa-flag text-[9px] mr-1"></i>DL: ${p.nama_sampel}
-                </div>`;
-            });
-            completedItems.forEach(p => {
-                eventsHtml += `<div onclick="openDetailModal('${p.id}')" class="mt-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold truncate cursor-pointer hover:bg-emerald-200" title="Selesai/Kirim: ${p.nama_sampel}">
-                    <i class="fa-solid fa-check text-[9px] mr-1"></i>Done: ${p.nama_sampel}
-                </div>`;
-            });
-
-            html += `
-                <div class="calendar-day border-r border-t border-slate-200 p-1.5 flex flex-col">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold ${isToday ? 'bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center' : 'text-slate-700'}">${day}</span>
-                    </div>
-                    <div class="flex-1 overflow-y-auto">${eventsHtml}</div>
-                </div>
-            `;
-        }
-
-        document.getElementById('calendarGrid').innerHTML = html;
-    }
-
-    // ==========================================
-    // 8. PIPELINE TAHAPAN
-    // ==========================================
-    function renderPipeline() {
-        const board = document.getElementById('pipelineBoard');
-        board.innerHTML = STAGES.map((stage, idx) => {
-            const items = projects.filter(p => p.kategori === stage);
-            const color = STAGE_COLORS[stage];
-            const samplePhase = isSampleStage(stage);
-            return `
-                <div class="w-72 flex-shrink-0 ${samplePhase ? 'bg-amber-50/40 border-amber-200/80' : 'bg-cyan-50/40 border-cyan-200/80'} rounded-2xl border flex flex-col max-h-[72vh]">
-                    <div class="p-3 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
-                            <div>
-                                <h4 class="font-bold text-xs text-slate-800">${idx + 1}. ${stage}</h4>
-                                <span class="text-[10px] ${samplePhase ? 'text-amber-600' : 'text-cyan-700'} font-semibold">${samplePhase ? 'Fase Sampel' : 'Fase Internal'}</span>
-                            </div>
-                        </div>
-                        <span class="text-xs font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${items.length}</span>
-                    </div>
-                    <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
-                        ${items.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">Kosong</p>` : items.map(p => `
-                            <div onclick="openDetailModal('${p.id}')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-400 cursor-pointer space-y-1.5">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-mono-code text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${p.kode_formula || '-'}</span>
-                                    <span class="text-[10px] text-rose-600 font-semibold">DL: ${p.deadline}</span>
+        // ==========================================
+        // 8. PIPELINE TAHAPAN
+        // ==========================================
+        function renderPipeline() {
+            const board = document.getElementById('pipelineBoard');
+            board.innerHTML = STAGES.map((stage, idx) => {
+                const items = projects.filter(p => p.kategori === stage);
+                const color = STAGE_COLORS[stage];
+                const samplePhase = isSampleStage(stage);
+                return `
+                    <div class="w-72 flex-shrink-0 ${samplePhase ? 'bg-amber-50/40 border-amber-200/80' : 'bg-cyan-50/40 border-cyan-200/80'} rounded-2xl border flex flex-col max-h-[72vh]">
+                        <div class="p-3 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
+                                <div>
+                                    <h4 class="font-bold text-xs text-slate-800">${idx + 1}. ${stage}</h4>
+                                    <span class="text-[10px] ${samplePhase ? 'text-amber-600' : 'text-cyan-700'} font-semibold">${samplePhase ? 'Fase Kirim Sampel' : 'Formula Fix (Tgl Selesai)'}</span>
                                 </div>
-                                <p class="font-bold text-xs text-slate-800">${p.nama_sampel}</p>
-                                <p class="text-[11px] text-slate-500">${p.nama_cust} • PIC: ${p.nama_pic}</p>
                             </div>
-                        `).join('')}
+                            <span class="text-xs font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${items.length}</span>
+                        </div>
+                        <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
+                            ${items.length === 0 ? `<p class="text-[11px] text-slate-400 text-center py-6">Kosong</p>` : items.map(p => `
+                                <div onclick="openDetailModal('${p.id}')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-400 cursor-pointer space-y-1.5">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-mono-code text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${p.kode_formula || '-'}</span>
+                                        <span class="text-[10px] text-rose-600 font-semibold">DL: ${p.deadline}</span>
+                                    </div>
+                                    <p class="font-bold text-xs text-slate-800">${p.nama_sampel}</p>
+                                    <p class="text-[11px] text-slate-500">${p.nama_cust} • PIC: ${p.nama_pic}</p>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 9. MODAL DETAIL, LOG & TRANSISI
+        // ==========================================
+        function openDetailModal(id) {
+            const p = projects.find(item => item.id === id);
+            if (!p) return;
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailModalContent');
+            const color = STAGE_COLORS[p.kategori] || '#6366f1';
+            const samplePhase = isSampleStage(p.kategori);
+
+            const historyRows = (p.timeline_history || []).length === 0
+                ? `<tr><td colspan="5" class="text-center py-4 text-slate-400 text-xs">Belum ada arsip tahap sebelumnya (masih di tahap pertama).</td></tr>`
+                : (p.timeline_history || []).map(h => `
+                    <tr class="border-b border-slate-100 text-xs">
+                        <td class="p-2.5 font-bold text-slate-700">${h.tahap}</td>
+                        <td class="p-2.5 font-mono-code text-indigo-700">${h.kode_formula || '-'}</td>
+                        <td class="p-2.5 text-slate-600">${h.tanggal_masuk || '-'}</td>
+                        <td class="p-2.5 font-semibold text-emerald-700">${h.tanggal_pengesahan || '-'}</td>
+                        <td class="p-2.5 text-slate-500">${h.catatan || '-'}</td>
+                    </tr>
+                `).join('');
+
+            const dailyLogsHtml = (p.progres_harian || []).map(log => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                    <span class="text-[10px] font-bold text-indigo-600 block mb-0.5"><i class="fa-regular fa-clock mr-1"></i>${log.tanggal}</span>
+                    <p class="text-slate-700">${log.catatan}</p>
                 </div>
-            `;
-        }).join('');
-    }
-
-    // ==========================================
-    // 9. MODAL DETAIL, LOG & TRANSISI TAHAP
-    // ==========================================
-    function openDetailModal(id) {
-        const p = projects.find(item => item.id === id);
-        if (!p) return;
-        const modal = document.getElementById('detailModal');
-        const content = document.getElementById('detailModalContent');
-        const color = STAGE_COLORS[p.kategori] || '#6366f1';
-        const samplePhase = isSampleStage(p.kategori);
-
-        const historyRows = (p.timeline_history || []).length === 0
-            ? `<tr><td colspan="5" class="text-center py-4 text-slate-400 text-xs">Belum ada arsip tahap sebelumnya (masih di tahap pertama).</td></tr>`
-            : (p.timeline_history || []).map(h => `
-                <tr class="border-b border-slate-100 text-xs">
-                    <td class="p-2.5 font-bold text-slate-700">${h.tahap}</td>
-                    <td class="p-2.5 font-mono-code text-indigo-700">${h.kode_formula || '-'}</td>
-                    <td class="p-2.5 text-slate-600">${h.tanggal_masuk || '-'}</td>
-                    <td class="p-2.5 font-semibold text-emerald-700">${h.tanggal_selesai_atau_kirim || '-'}</td>
-                    <td class="p-2.5 text-slate-500">${h.catatan || '-'}</td>
-                </tr>
             `).join('');
 
-        const dailyLogsHtml = (p.progres_harian || []).map(log => `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
-                <span class="text-[10px] font-bold text-indigo-600 block mb-0.5"><i class="fa-regular fa-clock mr-1"></i>${log.tanggal}</span>
-                <p class="text-slate-700">${log.catatan}</p>
-            </div>
-        `).join('');
-
-        const actionBannerHtml = samplePhase ? `
-            <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div class="text-xs">
-                    <h4 class="font-extrabold text-amber-950">Fase Pengiriman Sampel (${p.kategori})</h4>
-                    <p class="text-amber-800 mt-0.5">Jika sampel diminta revisi, ajukan <strong>Revisi Sampel</strong>. Jika formula sudah ACC, klik <strong>Kunci Formula & Lanjut HPP/CORM</strong>.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    ${p.kategori !== 'Revisi ke-3' ? `
-                    <button onclick="openAdvanceModal('${p.id}', 'REVISION')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span>Revisi Sampel</span>
-                    </button>` : ''}
-                    <button onclick="openAdvanceModal('${p.id}', 'LOCK_FORMULA')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
-                        <i class="fa-solid fa-lock"></i>
-                        <span>Kunci Formula → HPP/CORM</span>
-                    </button>
-                </div>
-            </div>
-        ` : `
-            <div class="bg-cyan-50/90 border border-cyan-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div class="text-xs">
-                    <h4 class="font-extrabold text-cyan-950"><i class="fa-solid fa-lock mr-1"></i> Fase Formula Fix — Tahap: ${p.kategori}</h4>
-                    <p class="text-cyan-800 mt-0.5">Catat tanggal selesai pengerjaan tahap ini, lalu lanjutkan ke tahap berikutnya hingga <strong>Produksi Mixing</strong>.</p>
-                </div>
-                ${p.kategori !== 'Produksi Mixing' ? `
-                <button onclick="openAdvanceModal('${p.id}', 'NEXT_INTERNAL')" class="bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
-                    <i class="fa-solid fa-forward-step"></i>
-                    <span>Selesai & Lanjut Tahap</span>
-                </button>` : `
-                <span class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-check-double mr-1"></i>Tahap Akhir Mixing</span>
-                `}
-            </div>
-        `;
-
-        const gridColumnsHtml = samplePhase ? `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Tanggal Sampel Masuk</span>
-                    <strong class="text-slate-800 text-sm">${p.tanggal_masuk || '-'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Deadline</span>
-                    <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Tanggal Kirim Sampel</span>
-                    <strong class="text-emerald-700 text-sm">${p.tanggal_kirim || 'Belum Dikirim'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Status Formula</span>
-                    <strong class="text-amber-600 text-sm">Tahap Sampel</strong>
-                </div>
-            </div>
-        ` : `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Tanggal Mulai Tahap</span>
-                    <strong class="text-slate-800 text-sm">${p.tanggal_masuk || '-'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Deadline Pengerjaan</span>
-                    <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Tanggal Selesai Tahap</span>
-                    <strong class="text-emerald-700 text-sm">${p.tanggal_selesai || 'Belum Selesai'}</strong>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                    <span class="text-slate-400 block">Status CPB / Mixing</span>
-                    <strong class="text-cyan-700 text-sm">${['Pembuatan CPB', 'Produksi Mixing'].includes(p.kategori) ? p.kategori : 'Tahap Internal'}</strong>
-                </div>
-            </div>
-        `;
-
-        content.innerHTML = `
-            <div class="flex flex-col sm:flex-row justify-between items-start gap-3 border-b border-slate-200 pb-4">
-                <div>
-                    <div class="flex items-center space-x-2 mb-1">
-                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold text-white" style="background:${color}">${p.kategori}</span>
-                        <span class="font-mono-code text-xs font-bold bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded-lg">${p.kode_formula || 'NO-CODE'}</span>
+            const actionBannerHtml = samplePhase ? `
+                <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-xs">
+                        <h4 class="font-extrabold text-amber-950">Fase Pengiriman Sampel (${p.kategori})</h4>
+                        <p class="text-amber-800 mt-0.5">Jika sampel direvisi, ajukan <strong>Revisi Sampel</strong>. Jika formula sudah ACC, klik <strong>Kunci Formula → HPP/CORM</strong>.</p>
                     </div>
-                    <h3 class="text-xl font-extrabold text-slate-800">${p.nama_sampel}</h3>
-                    <p class="text-xs text-slate-500">Project: <strong>${p.nama_project}</strong> • Customer: <strong>${p.nama_cust}</strong> • PIC: <strong>${p.nama_pic}</strong></p>
+                    <div class="flex flex-wrap gap-2">
+                        ${p.kategori !== 'Revisi ke-3' ? `
+                        <button onclick="openAdvanceModal('${p.id}', 'REVISION')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Revisi Sampel</span>
+                        </button>` : ''}
+                        <button onclick="openAdvanceModal('${p.id}', 'LOCK_FORMULA')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Kunci Formula → HPP/CORM</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="openEditProjectModal('${p.id}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-                    <button onclick="deleteProjectFromSupabase('${p.id}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
-                    <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 ml-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+            ` : `
+                <div class="bg-cyan-50/90 border border-cyan-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-xs">
+                        <h4 class="font-extrabold text-cyan-950"><i class="fa-solid fa-lock mr-1"></i> Fase Formula Fix — Tahap: ${p.kategori}</h4>
+                        <p class="text-cyan-800 mt-0.5">Kerjakan sesuai deadline & catat Tanggal Selesai, lalu lanjutkan ke tahap berikutnya hingga <strong>Produksi Mixing</strong>.</p>
+                    </div>
+                    ${p.kategori !== 'Produksi Mixing' ? `
+                    <button onclick="openAdvanceModal('${p.id}', 'NEXT_INTERNAL')" class="bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5">
+                        <i class="fa-solid fa-forward-step"></i>
+                        <span>Selesai & Lanjut Tahap</span>
+                    </button>` : `
+                    <span class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-check-double mr-1"></i>Tahap Akhir Mixing</span>
+                    `}
                 </div>
-            </div>
+            `;
 
-            ${actionBannerHtml}
-            ${gridColumnsHtml}
-
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-xs">
-                <span class="font-bold text-slate-700 block mb-1">Deskripsi Permintaan:</span>
-                <p class="text-slate-600">${p.deskripsi || 'Tidak ada catatan deskripsi.'}</p>
-            </div>
-
-            <!-- Timeline Riwayat Tahapan -->
-            <div>
-                <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-600 mb-2"><i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-1.5"></i> Timeline Riwayat Tahapan & Kode Formula</h4>
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-100 text-[11px] font-bold text-slate-600">
-                            <tr>
-                                <th class="p-2.5">Tahapan</th>
-                                <th class="p-2.5">Kode Formula</th>
-                                <th class="p-2.5">Tgl Mulai</th>
-                                <th class="p-2.5">Tgl Selesai / Kirim</th>
-                                <th class="p-2.5">Catatan</th>
-                            </tr>
-                        </thead>
-                        <tbody>${historyRows}</tbody>
-                    </table>
+            const gridColumnsHtml = samplePhase ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Tanggal Masuk</span>
+                        <strong class="text-slate-800 text-sm">${p.tanggal_masuk || '-'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Deadline</span>
+                        <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Tanggal Kirim Sampel</span>
+                        <strong class="text-emerald-700 text-sm">${p.tanggal_kirim || 'Belum Dikirim'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Status Sampel</span>
+                        <strong class="text-amber-600 text-sm">Fase Pengiriman</strong>
+                    </div>
                 </div>
-            </div>
+            ` : `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Tanggal Mulai</span>
+                        <strong class="text-slate-800 text-sm">${p.tanggal_masuk || '-'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Deadline</span>
+                        <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Tanggal Selesai Tahap</span>
+                        <strong class="text-cyan-700 text-sm">${p.tanggal_selesai || 'Belum Selesai'}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 block">Status Internal</span>
+                        <strong class="text-emerald-700 text-sm">${p.kategori === 'Produksi Mixing' && p.tanggal_selesai ? 'Selesai Mixing' : 'Formula Fix'}</strong>
+                    </div>
+                </div>
+            `;
 
-            <!-- Update Progres Harian -->
-            <div>
-                <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-600 mb-2"><i class="fa-solid fa-pen-to-square text-cyan-600 mr-1.5"></i> Update Progres Harian Lab</h4>
-                <form onsubmit="addDailyProgress(event, '${p.id}')" class="flex gap-2 mb-3">
-                    <input type="text" id="dailyLogInput" required placeholder="Tulis progres hari ini..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Catat Progres</button>
-                </form>
-                <div class="space-y-2 max-h-44 overflow-y-auto">${dailyLogsHtml}</div>
-            </div>
-        `;
+            content.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold text-white" style="background:${color}">${p.kategori}</span>
+                            <span class="font-mono-code text-xs font-bold bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded-lg">${p.kode_formula || 'NO-CODE'}</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800">${p.nama_sampel}</h3>
+                        <p class="text-xs text-slate-500">Project: <strong>${p.nama_project}</strong> • Customer: <strong>${p.nama_cust}</strong> • PIC: <strong>${p.nama_pic}</strong></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="openEditProjectModal('${p.id}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+                        <button onclick="deleteProjectFromSupabase('${p.id}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 ml-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    </div>
+                </div>
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
+                ${actionBannerHtml}
+                ${gridColumnsHtml}
 
-    function closeDetailModal() {
-        document.getElementById('detailModal').classList.remove('flex');
-        document.getElementById('detailModal').classList.add('hidden');
-    }
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-xs">
+                    <span class="font-bold text-slate-700 block mb-1">Deskripsi Permintaan:</span>
+                    <p class="text-slate-600">${p.deskripsi || 'Tidak ada catatan deskripsi.'}</p>
+                </div>
 
-    async function addDailyProgress(e, projectId) {
-        e.preventDefault();
-        const input = document.getElementById('dailyLogInput');
-        const p = projects.find(item => item.id === projectId);
-        if (!p || !input.value.trim()) return;
+                <!-- Timeline Riwayat Tahapan -->
+                <div>
+                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-600 mb-2"><i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-1.5"></i> Timeline Riwayat Tahapan, Kode & Pengesahan</h4>
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 text-[11px] font-bold text-slate-600">
+                                <tr>
+                                    <th class="p-2.5">Tahapan</th>
+                                    <th class="p-2.5">Kode Formula</th>
+                                    <th class="p-2.5">Tgl Mulai</th>
+                                    <th class="p-2.5">Tgl Kirim / Tgl Selesai</th>
+                                    <th class="p-2.5">Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>${historyRows}</tbody>
+                        </table>
+                    </div>
+                </div>
 
-        const updatedLogs = [{
-            tanggal: new Date().toLocaleString('id-ID'),
-            catatan: input.value.trim()
-        }, ...(p.progres_harian || [])];
+                <!-- Update Progres Harian -->
+                <div>
+                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-600 mb-2"><i class="fa-solid fa-pen-to-square text-cyan-600 mr-1.5"></i> Update Progres Harian Lab</h4>
+                    <form onsubmit="addDailyProgress(event, '${p.id}')" class="flex gap-2 mb-3">
+                        <input type="text" id="dailyLogInput" required placeholder="Tulis progres hari ini (misal: Uji stabtest 2 minggu di suhu 40°C selesai, hasil stabil)..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Catat Progres</button>
+                    </form>
+                    <div class="space-y-2 max-h-44 overflow-y-auto">${dailyLogsHtml}</div>
+                </div>
+            `;
 
-        const { error } = await _supabase
-            .from('projects')
-            .update({ progres_harian: updatedLogs })
-            .eq('id', projectId);
-
-        if (error) {
-            alert('Gagal mencatat progres: ' + error.message);
-        } else {
-            await fetchProjectsFromCloud();
-            openDetailModal(projectId);
-        }
-    }
-
-    // ==========================================
-    // 10. TRANSISI TAHAP & ARSIP OTOMATIS
-    // ==========================================
-    function openAdvanceModal(projectId, mode = 'NEXT_INTERNAL') {
-        const p = projects.find(item => item.id === projectId);
-        if (!p) return;
-        document.getElementById('advanceProjectId').value = p.id;
-
-        let nextStage = 'Hitung HPP/CORM';
-        if (mode === 'REVISION') {
-            if (p.kategori === 'Sampel Pertama') nextStage = 'Revisi ke-1';
-            else if (p.kategori === 'Revisi ke-1') nextStage = 'Revisi ke-2';
-            else if (p.kategori === 'Revisi ke-2') nextStage = 'Revisi ke-3';
-            document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-rotate-left text-amber-600 mr-1.5"></i> Ajukan Revisi Sampel';
-        } else if (mode === 'LOCK_FORMULA') {
-            nextStage = 'Hitung HPP/CORM';
-            document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-lock text-indigo-600 mr-1.5"></i> Kunci Formula & Lanjut Hitung HPP/CORM';
-        } else {
-            const currentIdx = STAGES.indexOf(p.kategori);
-            nextStage = STAGES[Math.min(currentIdx + 1, STAGES.length - 1)];
-            document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-forward-step text-cyan-600 mr-1.5"></i> Selesai & Lanjut Tahap Berikutnya';
-        }
-
-        document.getElementById('advanceNextStage').value = nextStage;
-        document.getElementById('advanceNewEntryDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('advanceNewDeadline').value = p.deadline;
-        document.getElementById('advanceNotes').value = '';
-        suggestNextFormulaCode();
-
-        document.getElementById('advanceStageModal').classList.remove('hidden');
-        document.getElementById('advanceStageModal').classList.add('flex');
-    }
-
-    function closeAdvanceModal() {
-        document.getElementById('advanceStageModal').classList.remove('flex');
-        document.getElementById('advanceStageModal').classList.add('hidden');
-    }
-
-    function suggestNextFormulaCode() {
-        const pid = document.getElementById('advanceProjectId').value;
-        const p = projects.find(item => item.id === pid);
-        const nextStage = document.getElementById('advanceNextStage').value;
-        const baseCode = (p?.kode_formula || 'FRM-001').replace(/^(FRM|REV1|REV2|REV3|FIX|STB|MF|VAL|CPB|MIX)-/, '');
-
-        let prefix = 'FRM';
-        if (nextStage === 'Revisi ke-1') prefix = 'REV1';
-        else if (nextStage === 'Revisi ke-2') prefix = 'REV2';
-        else if (nextStage === 'Revisi ke-3') prefix = 'REV3';
-        else if (nextStage === 'Hitung HPP/CORM') prefix = 'FIX';
-        else if (nextStage === 'Stability Testing') prefix = 'STB';
-        else if (nextStage === 'Master Formula') prefix = 'MF';
-        else if (nextStage === 'Uji Validasi') prefix = 'VAL';
-        else if (nextStage === 'Pembuatan CPB') prefix = 'CPB';
-        else if (nextStage === 'Produksi Mixing') prefix = 'MIX';
-
-        document.getElementById('advanceNewCode').value = `${prefix}-${baseCode}`;
-    }
-
-    async function confirmAdvanceStage(e) {
-        e.preventDefault();
-        const pid = document.getElementById('advanceProjectId').value;
-        const p = projects.find(item => item.id === pid);
-        if (!p) return;
-
-        const nextStage = document.getElementById('advanceNextStage').value;
-        const newCode = document.getElementById('advanceNewCode').value.trim();
-        const newEntry = document.getElementById('advanceNewEntryDate').value;
-        const newDeadline = document.getElementById('advanceNewDeadline').value;
-        const notes = document.getElementById('advanceNotes').value.trim();
-
-        const prevWasSample = isSampleStage(p.kategori);
-        const doneVal = prevWasSample ? (p.tanggal_kirim || 'Belum dicatat') : (p.tanggal_selesai || new Date().toISOString().split('T')[0]);
-
-        const archivedStage = {
-            tahap: p.kategori,
-            kode_formula: p.kode_formula,
-            tanggal_masuk: p.tanggal_masuk,
-            tanggal_selesai_atau_kirim: doneVal,
-            catatan: notes
-        };
-
-        const nextIsSample = isSampleStage(nextStage);
-        const updatedHistory = [...(p.timeline_history || []), archivedStage];
-        const updatedLogs = [{
-            tanggal: new Date().toLocaleString('id-ID'),
-            catatan: `[Pindah Tahap] ${p.kategori} (${p.kode_formula}) diarsipkan -> Lanjut ke ${nextStage} (${newCode}). Catatan: ${notes}`
-        }, ...(p.progres_harian || [])];
-
-        const { error } = await _supabase
-            .from('projects')
-            .update({
-                kategori: nextStage,
-                kode_formula: newCode,
-                tanggal_masuk: newEntry,
-                deadline: newDeadline,
-                tanggal_kirim: null,
-                tanggal_selesai: null,
-                status_kirim: nextIsSample ? 'Belum Kirim' : 'Dalam Proses Internal',
-                timeline_history: updatedHistory,
-                progres_harian: updatedLogs
-            })
-            .eq('id', pid);
-
-        if (error) {
-            alert('Gagal memindahkan tahap: ' + error.message);
-        } else {
-            closeAdvanceModal();
-            await fetchProjectsFromCloud();
-            openDetailModal(pid);
-        }
-    }
-
-    // ==========================================
-    // 11. MODAL FORM ADD / EDIT PROJECT
-    // ==========================================
-    function openProjectModal() {
-        document.getElementById('projectModalTitle').innerText = 'Tambah Project R&D Baru';
-        document.getElementById('editProjectId').value = '';
-        document.getElementById('projectForm').reset();
-        document.getElementById('tanggal_masuk').value = new Date().toISOString().split('T')[0];
-        toggleStageFields();
-        autoGenerateFormulaCode();
-        document.getElementById('projectModal').classList.remove('hidden');
-        document.getElementById('projectModal').classList.add('flex');
-    }
-
-    function openEditProjectModal(id) {
-        const p = projects.find(item => item.id === id);
-        if (!p) return;
-        closeDetailModal();
-        document.getElementById('projectModalTitle').innerText = 'Edit Data Project R&D';
-        document.getElementById('editProjectId').value = p.id;
-        document.getElementById('nama_project').value = p.nama_project || '';
-        document.getElementById('nama_sampel').value = p.nama_sampel || '';
-        document.getElementById('nama_cust').value = p.nama_cust || '';
-        document.getElementById('nama_pic').value = p.nama_pic || '';
-        document.getElementById('kategori').value = p.kategori || 'Sampel Pertama';
-        document.getElementById('kode_formula').value = p.kode_formula || '';
-        document.getElementById('tanggal_masuk').value = p.tanggal_masuk || '';
-        document.getElementById('deadline').value = p.deadline || '';
-        document.getElementById('tanggal_kirim').value = p.tanggal_kirim || '';
-        document.getElementById('tanggal_selesai').value = p.tanggal_selesai || '';
-        document.getElementById('deskripsi').value = p.deskripsi || '';
-        toggleStageFields();
-
-        document.getElementById('projectModal').classList.remove('hidden');
-        document.getElementById('projectModal').classList.add('flex');
-    }
-
-    function closeProjectModal() {
-        document.getElementById('projectModal').classList.remove('flex');
-        document.getElementById('projectModal').classList.add('hidden');
-    }
-
-    // ==========================================
-    // 12. EXPORT KE EXCEL (FULL HISTORY BULANAN)
-    // ==========================================
-    function exportToExcel() {
-        if (projects.length === 0) {
-            alert('Belum ada data project untuk diekspor.');
-            return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        let exportRows = [];
-        let noCounter = 1;
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('flex');
+            document.getElementById('detailModal').classList.add('hidden');
+        }
 
-        projects.forEach(p => {
-            // Masukkan semua riwayat tahap sebelumnya dari timeline_history
-            if (Array.isArray(p.timeline_history) && p.timeline_history.length > 0) {
-                p.timeline_history.forEach(h => {
-                    const isSampleH = isSampleStage(h.tahap);
-                    exportRows.push({
-                        'No': noCounter++,
-                        'ID Project': p.id,
-                        'Nama Project': p.nama_project,
-                        'Nama Sampel / Produk': p.nama_sampel,
-                        'Customer': p.nama_cust,
-                        'PIC Lab': p.nama_pic,
-                        'Fase': isSampleH ? 'Fase Sampel' : 'Formula Fix (Internal)',
-                        'Tahap Pengerjaan': h.tahap + ' (Arsip/Selesai)',
-                        'Kode Formula': h.kode_formula || '-',
-                        'Tanggal Mulai / Masuk': h.tanggal_masuk || '-',
-                        'Tanggal Selesai / Kirim': h.tanggal_selesai_atau_kirim || '-',
-                        'Catatan / Hasil': h.catatan || '-'
-                    });
-                });
+        async function addDailyProgress(e, projectId) {
+            e.preventDefault();
+            const input = document.getElementById('dailyLogInput');
+            const p = projects.find(item => item.id === projectId);
+            if (!p || !input.value.trim()) return;
+
+            const updatedLogs = [{
+                tanggal: new Date().toLocaleString('id-ID'),
+                catatan: input.value.trim()
+            }, ...(p.progres_harian || [])];
+
+            const { error } = await _supabase
+                .from('projects')
+                .update({ progres_harian: updatedLogs })
+                .eq('id', projectId);
+
+            if (error) {
+                alert('Gagal mencatat progres: ' + error.message);
+            } else {
+                await fetchProjectsFromCloud();
+                openDetailModal(projectId);
+            }
+        }
+
+        // ==========================================
+        // 10. TRANSISI TAHAP & ARSIP OTOMATIS
+        // ==========================================
+        function openAdvanceModal(projectId, mode = 'NEXT_INTERNAL') {
+            const p = projects.find(item => item.id === projectId);
+            if (!p) return;
+            document.getElementById('advanceProjectId').value = p.id;
+
+            let nextStage = 'Hitung HPP/CORM';
+            if (mode === 'REVISION') {
+                if (p.kategori === 'Sampel Pertama') nextStage = 'Revisi ke-1';
+                else if (p.kategori === 'Revisi ke-1') nextStage = 'Revisi ke-2';
+                else if (p.kategori === 'Revisi ke-2') nextStage = 'Revisi ke-3';
+                document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-rotate-left text-amber-600 mr-1.5"></i> Ajukan Revisi Sampel';
+            } else if (mode === 'LOCK_FORMULA') {
+                nextStage = 'Hitung HPP/CORM';
+                document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-lock text-indigo-600 mr-1.5"></i> Kunci Formula & Lanjut Hitung HPP/CORM';
+            } else {
+                const currentIdx = STAGES.indexOf(p.kategori);
+                nextStage = STAGES[Math.min(currentIdx + 1, STAGES.length - 1)];
+                document.getElementById('advanceModalTitle').innerHTML = '<i class="fa-solid fa-forward-step text-cyan-600 mr-1.5"></i> Selesai & Lanjut Tahap Berikutnya';
             }
 
-            // Masukkan tahap aktif saat ini
+            document.getElementById('advanceNextStage').value = nextStage;
+            document.getElementById('advanceNewEntryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('advanceNewDeadline').value = p.deadline;
+            document.getElementById('advanceNotes').value = '';
+            suggestNextFormulaCode();
+
+            document.getElementById('advanceStageModal').classList.remove('hidden');
+            document.getElementById('advanceStageModal').classList.add('flex');
+        }
+
+        function closeAdvanceModal() {
+            document.getElementById('advanceStageModal').classList.remove('flex');
+            document.getElementById('advanceStageModal').classList.add('hidden');
+        }
+
+        function suggestNextFormulaCode() {
+            const pid = document.getElementById('advanceProjectId').value;
+            const p = projects.find(item => item.id === pid);
+            const nextStage = document.getElementById('advanceNextStage').value;
+            const baseCode = (p?.kode_formula || 'FRM-001').replace(/^(FRM|REV1|REV2|REV3|FIX|STB|MF|VAL|CPB|MIX)-/, '');
+
+            let prefix = 'FRM';
+            if (nextStage === 'Revisi ke-1') prefix = 'REV1';
+            else if (nextStage === 'Revisi ke-2') prefix = 'REV2';
+            else if (nextStage === 'Revisi ke-3') prefix = 'REV3';
+            else if (nextStage === 'Hitung HPP/CORM') prefix = 'FIX';
+            else if (nextStage === 'Stability Testing') prefix = 'STB';
+            else if (nextStage === 'Master Formula') prefix = 'MF';
+            else if (nextStage === 'Uji Validasi') prefix = 'VAL';
+            else if (nextStage === 'Pembuatan CPB') prefix = 'CPB';
+            else if (nextStage === 'Produksi Mixing') prefix = 'MIX';
+
+            document.getElementById('advanceNewCode').value = `${prefix}-${baseCode}`;
+        }
+
+        async function confirmAdvanceStage(e) {
+            e.preventDefault();
+            const pid = document.getElementById('advanceProjectId').value;
+            const p = projects.find(item => item.id === pid);
+            if (!p) return;
+
+            const nextStage = document.getElementById('advanceNextStage').value;
+            const newCode = document.getElementById('advanceNewCode').value.trim();
+            const newEntry = document.getElementById('advanceNewEntryDate').value;
+            const newDeadline = document.getElementById('advanceNewDeadline').value;
+            const notes = document.getElementById('advanceNotes').value.trim();
+
+            const prevWasSample = isSampleStage(p.kategori);
+            const archivedStage = {
+                tahap: p.kategori,
+                kode_formula: p.kode_formula,
+                tanggal_masuk: p.tanggal_masuk,
+                tanggal_pengesahan: prevWasSample ? (p.tanggal_kirim || 'Belum dikirim') : (p.tanggal_selesai || 'Belum selesai'),
+                catatan: notes
+            };
+
+            const nextIsSample = isSampleStage(nextStage);
+            const updatedHistory = [...(p.timeline_history || []), archivedStage];
+            const updatedLogs = [{
+                tanggal: new Date().toLocaleString('id-ID'),
+                catatan: `[Pindah Tahap] ${p.kategori} (${p.kode_formula}) diarsipkan -> Lanjut ke ${nextStage} (${newCode}). Catatan: ${notes}`
+            }, ...(p.progres_harian || [])];
+
+            const { error } = await _supabase
+                .from('projects')
+                .update({
+                    kategori: nextStage,
+                    kode_formula: newCode,
+                    tanggal_masuk: newEntry,
+                    deadline: newDeadline,
+                    tanggal_kirim: null,
+                    tanggal_selesai: null,
+                    status_kirim: nextIsSample ? 'Belum Kirim' : 'Dalam Pengerjaan',
+                    timeline_history: updatedHistory,
+                    progres_harian: updatedLogs
+                })
+                .eq('id', pid);
+
+            if (error) {
+                alert('Gagal memindahkan tahap: ' + error.message);
+            } else {
+                closeAdvanceModal();
+                await fetchProjectsFromCloud();
+                openDetailModal(pid);
+            }
+        }
+
+        // ==========================================
+        // 11. MODAL FORM ADD / EDIT PROJECT
+        // ==========================================
+        function openProjectModal() {
+            document.getElementById('projectModalTitle').innerText = 'Tambah Project R&D Baru';
+            document.getElementById('editProjectId').value = '';
+            document.getElementById('projectForm').reset();
+            document.getElementById('tanggal_masuk').value = new Date().toISOString().split('T')[0];
+            toggleStageFields();
+            autoGenerateFormulaCode();
+            document.getElementById('projectModal').classList.remove('hidden');
+            document.getElementById('projectModal').classList.add('flex');
+        }
+
+        function openEditProjectModal(id) {
+            const p = projects.find(item => item.id === id);
+            if (!p) return;
+            closeDetailModal();
+            document.getElementById('projectModalTitle').innerText = 'Edit Data Project R&D';
+            document.getElementById('editProjectId').value = p.id;
+            document.getElementById('nama_project').value = p.nama_project || '';
+            document.getElementById('nama_sampel').value = p.nama_sampel || '';
+            document.getElementById('nama_cust').value = p.nama_cust || '';
+            document.getElementById('nama_pic').value = p.nama_pic || '';
+            document.getElementById('kategori').value = p.kategori || 'Sampel Pertama';
+            document.getElementById('kode_formula').value = p.kode_formula || '';
+            document.getElementById('tanggal_masuk').value = p.tanggal_masuk || '';
+            document.getElementById('deadline').value = p.deadline || '';
+            
             const samplePhase = isSampleStage(p.kategori);
-            exportRows.push({
-                'No': noCounter++,
-                'ID Project': p.id,
-                'Nama Project': p.nama_project,
-                'Nama Sampel / Produk': p.nama_sampel,
-                'Customer': p.nama_cust,
-                'PIC Lab': p.nama_pic,
-                'Fase': samplePhase ? 'Fase Sampel' : 'Formula Fix (Internal)',
-                'Tahap Pengerjaan': p.kategori + ' (Aktif)',
-                'Kode Formula': p.kode_formula || '-',
-                'Tanggal Mulai / Masuk': p.tanggal_masuk || '-',
-                'Tanggal Selesai / Kirim': samplePhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
-                'Catatan / Hasil': p.deskripsi || '-'
+            document.getElementById('tanggal_pengesahan').value = samplePhase ? (p.tanggal_kirim || '') : (p.tanggal_selesai || '');
+            document.getElementById('deskripsi').value = p.deskripsi || '';
+            toggleStageFields();
+
+            document.getElementById('projectModal').classList.remove('hidden');
+            document.getElementById('projectModal').classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            document.getElementById('projectModal').classList.remove('flex');
+            document.getElementById('projectModal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 12. EXPORT KE EXCEL DENGAN FULL HISTORY (LAPORAN BULANAN)
+        // ==========================================
+        function exportToExcel() {
+            if (projects.length === 0) {
+                alert('Belum ada data project untuk diekspor.');
+                return;
+            }
+
+            // Tab 1: Ringkasan Project Aktif Terkini
+            const summaryRows = projects.map((p, idx) => {
+                const samplePhase = isSampleStage(p.kategori);
+                return {
+                    'No': idx + 1,
+                    'ID Project': p.id,
+                    'Nama Project': p.nama_project,
+                    'Nama Sampel / Produk': p.nama_sampel,
+                    'Customer': p.nama_cust,
+                    'PIC Lab': p.nama_pic,
+                    'Fase R&D': samplePhase ? 'Fase Pengiriman Sampel' : 'Fase Formula Fix (Internal)',
+                    'Tahap Aktif Saat Ini': p.kategori,
+                    'Kode Formula Aktif': p.kode_formula,
+                    'Tanggal Mulai Tahap': p.tanggal_masuk,
+                    'Deadline Tahap': p.deadline,
+                    'Tanggal Kirim / Selesai': samplePhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
+                    'Total Riwayat Tahap Sebelumnya': (p.timeline_history || []).length,
+                    'Deskripsi Permintaan': p.deskripsi || ''
+                };
             });
-        });
 
-        const ws = XLSX.utils.json_to_sheet(exportRows);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Laporan Bulanan R&D');
-        XLSX.writeFile(wb, `RnD_Monthly_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
-    }
+            // Tab 2: Detail History / Riwayat Lengkap Seluruh Tahapan (Untuk Laporan Bulanan)
+            const historyRows = [];
+            let counter = 1;
+            projects.forEach(p => {
+                // Masukkan riwayat yang sudah diarsipkan
+                if (Array.isArray(p.timeline_history) && p.timeline_history.length > 0) {
+                    p.timeline_history.forEach(h => {
+                        historyRows.push({
+                            'No': counter++,
+                            'ID Project': p.id,
+                            'Nama Project': p.nama_project,
+                            'Nama Sampel': p.nama_sampel,
+                            'Customer': p.nama_cust,
+                            'PIC Lab': p.nama_pic,
+                            'Tahap (Riwayat)': h.tahap,
+                            'Kode Formula': h.kode_formula || '-',
+                            'Tanggal Mulai': h.tanggal_masuk || '-',
+                            'Tanggal Selesai / Kirim': h.tanggal_pengesahan || '-',
+                            'Catatan / Hasil': h.catatan || '-'
+                        });
+                    });
+                }
+                // Masukkan juga tahap aktif saat ini sebagai bagian dari rekam jejak
+                const samplePhase = isSampleStage(p.kategori);
+                historyRows.push({
+                    'No': counter++,
+                    'ID Project': p.id,
+                    'Nama Project': p.nama_project,
+                    'Nama Sampel': p.nama_sampel,
+                    'Customer': p.nama_cust,
+                    'PIC Lab': p.nama_pic,
+                    'Tahap (Aktif Saat Ini)': p.kategori,
+                    'Kode Formula': p.kode_formula || '-',
+                    'Tanggal Mulai': p.tanggal_masuk || '-',
+                    'Tanggal Selesai / Kirim': samplePhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
+                    'Catatan / Hasil': p.deskripsi || '-'
+                });
+            });
 
-    // Jalankan saat halaman selesai dimuat
-    window.onload = () => {
-        fetchProjectsFromCloud();
-    };
-</script>
+            const wb = XLSX.utils.book_new();
+            
+            const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan Project Aktif');
+
+            const wsHistory = XLSX.utils.json_to_sheet(historyRows);
+            XLSX.utils.book_append_sheet(wb, wsHistory, 'Laporan Riwayat (Full History)');
+
+            XLSX.writeFile(wb, `RnD_Monthly_Report_Full_History_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.onload = () => {
+            fetchProjectsFromCloud();
+        };
+    </script>
+</body>
+</html>
