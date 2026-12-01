@@ -201,6 +201,21 @@
                 </div>
             </div>
 
+            <!-- Project Belum Selesai / Belum Terkirim -->
+            <div class="bg-white rounded-2xl border border-amber-200/90 shadow-sm overflow-hidden">
+                <div class="p-4 bg-amber-50/80 border-b border-amber-200/80 flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <h3 class="font-bold text-amber-950 text-sm">Daftar Project Belum Selesai / Belum Terkirim</h3>
+                        <span id="unfinishedCountBadge" class="bg-amber-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <span class="text-xs text-amber-800">Menampilkan project yang belum ada Tgl Kirim (sampel/revisi) atau belum ada Tgl Selesai (tahap internal)</span>
+                </div>
+                <div id="dashboardUnfinishedCards" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Unfinished project cards -->
+                </div>
+            </div>
+
             <!-- Recent / Priority Projects Preview -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex justify-between items-center">
@@ -873,13 +888,25 @@
 
         function renderProjectCards() {
             const dashContainer = document.getElementById('dashboardProjectCards');
+            const unfinishedContainer = document.getElementById('dashboardUnfinishedCards');
+            const unfinishedBadge = document.getElementById('unfinishedCountBadge');
             const allContainer = document.getElementById('allProjectCards');
+
+            const unfinishedList = projects.filter(p => !isProjectStepDone(p));
+            if (unfinishedBadge) unfinishedBadge.innerText = unfinishedList.length;
 
             if (projects.length === 0) {
                 const emptyState = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Belum ada project R&D di Supabase. Klik tombol <strong>+ Project Baru</strong> di kanan atas untuk memulai.</div>`;
                 dashContainer.innerHTML = emptyState;
+                if (unfinishedContainer) unfinishedContainer.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-xs">Tidak ada project yang belum selesai.</div>`;
                 allContainer.innerHTML = emptyState;
                 return;
+            }
+
+            if (unfinishedContainer) {
+                unfinishedContainer.innerHTML = unfinishedList.length > 0
+                    ? unfinishedList.map(buildProjectCardHtml).join('')
+                    : `<div class="col-span-full text-center py-6 text-emerald-700 bg-emerald-50/60 rounded-xl border border-emerald-200 text-xs font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>Semua project tahap aktif sudah memiliki Tanggal Kirim / Tanggal Selesai!</div>`;
             }
 
             dashContainer.innerHTML = projects.slice(0, 6).map(buildProjectCardHtml).join('');
@@ -1011,17 +1038,35 @@
             const color = STAGE_COLORS[p.kategori] || '#6366f1';
             const samplePhase = isSampleStage(p.kategori);
 
-            const historyRows = (p.timeline_history || []).length === 0
-                ? `<tr><td colspan="5" class="text-center py-4 text-slate-400 text-xs">Belum ada arsip tahap sebelumnya (masih di tahap pertama).</td></tr>`
-                : (p.timeline_history || []).map(h => `
-                    <tr class="border-b border-slate-100 text-xs">
-                        <td class="p-2.5 font-bold text-slate-700">${h.tahap}</td>
-                        <td class="p-2.5 font-mono-code text-indigo-700">${h.kode_formula || '-'}</td>
-                        <td class="p-2.5 text-slate-600">${h.tanggal_masuk || '-'}</td>
-                        <td class="p-2.5 font-semibold text-emerald-700">${h.tanggal_pengesahan || '-'}</td>
-                        <td class="p-2.5 text-slate-500">${h.catatan || '-'}</td>
-                    </tr>
-                `).join('');
+            const archivedList = Array.isArray(p.timeline_history) ? p.timeline_history : [];
+            const currentStageDateInfo = samplePhase
+                ? (p.tanggal_kirim ? `${p.tanggal_kirim} (Tgl Kirim)` : 'Belum Dikirim')
+                : (p.tanggal_selesai ? `${p.tanggal_selesai} (Tgl Selesai)` : 'Belum Selesai');
+
+            const archivedRowsHtml = archivedList.map(h => `
+                <tr class="border-b border-slate-100 text-xs bg-white">
+                    <td class="p-2.5 font-bold text-slate-700">${h.tahap || '-'}</td>
+                    <td class="p-2.5 font-mono-code text-indigo-700">${h.kode_formula || '-'}</td>
+                    <td class="p-2.5 text-slate-600">${h.tanggal_masuk || '-'}</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">${h.tanggal_pengesahan || '-'}</td>
+                    <td class="p-2.5 text-slate-500">${h.catatan || '-'}</td>
+                </tr>
+            `).join('');
+
+            const currentRowHtml = `
+                <tr class="border-b border-indigo-100 text-xs bg-indigo-50/50">
+                    <td class="p-2.5 font-extrabold text-indigo-900">
+                        ${p.kategori}
+                        <span class="ml-1.5 inline-block bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-full">Aktif</span>
+                    </td>
+                    <td class="p-2.5 font-mono-code font-bold text-indigo-700">${p.kode_formula || '-'}</td>
+                    <td class="p-2.5 text-slate-700">${p.tanggal_masuk || '-'}</td>
+                    <td class="p-2.5 font-bold ${samplePhase ? (p.tanggal_kirim ? 'text-emerald-700' : 'text-amber-600') : (p.tanggal_selesai ? 'text-cyan-800' : 'text-amber-600')}">${currentStageDateInfo}</td>
+                    <td class="p-2.5 text-slate-600">${p.deskripsi || 'Tahap berjalan saat ini'}</td>
+                </tr>
+            `;
+
+            const historyRows = archivedRowsHtml + currentRowHtml;
 
             const dailyLogsHtml = (p.progres_harian || []).map(log => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
