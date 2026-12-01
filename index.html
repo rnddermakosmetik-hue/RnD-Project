@@ -406,20 +406,30 @@
 
     <!-- MODAL 3: AJUKAN REVISI / KUNCI FORMULA / LANJUT TAHAP -->
     <div id="advanceStageModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 id="advanceModalTitle" class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-code-branch text-indigo-600 mr-1.5"></i> Lanjut Tahap Berikutnya</h3>
                 <button onclick="closeAdvanceModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <p id="advanceModalDesc" class="text-xs bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-800">
-                Tahap saat ini beserta <strong>Kode Formula</strong>, <strong>Tanggal Masuk</strong>, dan <strong>Tanggal Selesai/Kirim</strong> akan diarsipkan otomatis ke dalam <em>Timeline Riwayat Tahapan</em>.
+                Tahap saat ini beserta <strong>Kode Formula</strong>, <strong>Tanggal Masuk</strong>, dan <strong>Tanggal Kirim / Tanggal Selesai</strong> akan langsung dicatat & diarsipkan otomatis ke dalam <em>Timeline Riwayat Tahapan</em> dan <em>Catatan Harian</em>.
             </p>
             <form onsubmit="confirmAdvanceStage(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="advanceProjectId">
+                
+                <!-- PENGESAHAN TAHAP SEBELUMNYA AGAR SELALU TERCATAT -->
+                <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl space-y-2">
+                    <span class="font-extrabold text-emerald-900 block"><i class="fa-solid fa-calendar-check mr-1"></i> Konfirmasi Pengesahan Tahap Sebelumnya (<span id="prevStageNameBadge"></span>)</span>
+                    <div>
+                        <label id="prevStageDateLabel" class="block font-bold text-emerald-800 mb-1">Tanggal Kirim Sampel Sebelumnya *</label>
+                        <input type="date" id="advancePrevDoneDate" required class="w-full border border-emerald-300 bg-white rounded-xl p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Pilih Tahap Berikutnya *</label>
                     <select id="advanceNextStage" onchange="suggestNextFormulaCode()" class="w-full border border-slate-300 rounded-xl p-2.5 font-semibold text-indigo-900">
-                        <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
+                        <optgroup label="Fase 1: Pengiriman & Revisi Sampel (Ada Tgl Kirim)">
                             <option value="Revisi ke-1">Revisi ke-1 (Kirim Sampel)</option>
                             <option value="Revisi ke-2">Revisi ke-2 (Kirim Sampel)</option>
                             <option value="Revisi ke-3">Revisi ke-3 (Kirim Sampel)</option>
@@ -449,12 +459,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Catatan Keterangan / Hasil Tahap *</label>
-                    <textarea id="advanceNotes" rows="2" required class="w-full border border-slate-300 rounded-xl p-2.5" placeholder="Cth: Hasil stabtest suhu ruang stabil, lanjut pembuatan Master Formula..."></textarea>
+                    <label class="block font-bold text-slate-700 mb-1">Catatan Revisi / Keterangan Hasil Tahap *</label>
+                    <textarea id="advanceNotes" rows="2" required class="w-full border border-slate-300 rounded-xl p-2.5" placeholder="Cth: Sampel terkirim tgl sekian, customer minta revisi warna lebih cerah..."></textarea>
                 </div>
                 <div class="flex justify-end space-x-2 pt-3 border-t">
                     <button type="button" onclick="closeAdvanceModal()" class="px-4 py-2 border rounded-xl text-slate-600 font-semibold">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow">Arsipkan & Lanjutkan</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow">Simpan Riwayat & Lanjutkan</button>
                 </div>
             </form>
         </div>
@@ -552,6 +562,15 @@
 
             try {
                 if (editId) {
+                    const existing = projects.find(item => item.id === editId);
+                    const dateStatusNote = samplePhase
+                        ? (valInput ? `Tgl Kirim: ${valInput}` : 'Belum Kirim')
+                        : (valInput ? `Tgl Selesai: ${valInput}` : 'Belum Selesai');
+                    const editLog = {
+                        tanggal: new Date().toLocaleString('id-ID'),
+                        catatan: `[Update Data] Tahap: ${payload.kategori} (${payload.kode_formula}) | ${dateStatusNote}${payload.deskripsi ? ' | Catatan: ' + payload.deskripsi : ''}`
+                    };
+                    payload.progres_harian = [editLog, ...(existing?.progres_harian || [])];
                     const { error } = await _supabase.from('projects').update(payload).eq('id', editId);
                     if (error) throw error;
                 } else {
@@ -1045,6 +1064,7 @@
                 </div>
             `;
 
+            const todayIso = new Date().toISOString().split('T')[0];
             const gridColumnsHtml = samplePhase ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
@@ -1055,13 +1075,18 @@
                         <span class="text-slate-400 block">Deadline</span>
                         <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                        <span class="text-slate-400 block">Tanggal Kirim Sampel</span>
-                        <strong class="text-emerald-700 text-sm">${p.tanggal_kirim || 'Belum Dikirim'}</strong>
+                    <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
+                        <span class="text-emerald-800 font-semibold block mb-1">Tanggal Kirim Sampel</span>
+                        <div class="flex items-center gap-1.5">
+                            <input type="date" id="quickDateInput" value="${p.tanggal_kirim || ''}" class="w-full text-xs border border-emerald-300 rounded-lg px-2 py-1 bg-white font-bold text-emerald-800">
+                            <button onclick="saveQuickStageDate('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap" title="Simpan Tanggal Kirim & Catat di Log">
+                                Simpan
+                            </button>
+                        </div>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
                         <span class="text-slate-400 block">Status Sampel</span>
-                        <strong class="text-amber-600 text-sm">Fase Pengiriman</strong>
+                        <strong class="${p.tanggal_kirim ? 'text-emerald-600' : 'text-amber-600'} text-sm">${p.tanggal_kirim ? 'Sudah Terkirim' : 'Belum Dikirim'}</strong>
                     </div>
                 </div>
             ` : `
@@ -1074,13 +1099,18 @@
                         <span class="text-slate-400 block">Deadline</span>
                         <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                        <span class="text-slate-400 block">Tanggal Selesai Tahap</span>
-                        <strong class="text-cyan-700 text-sm">${p.tanggal_selesai || 'Belum Selesai'}</strong>
+                    <div class="bg-cyan-50/60 p-3 rounded-xl border border-cyan-200">
+                        <span class="text-cyan-900 font-semibold block mb-1">Tanggal Selesai Tahap</span>
+                        <div class="flex items-center gap-1.5">
+                            <input type="date" id="quickDateInput" value="${p.tanggal_selesai || ''}" class="w-full text-xs border border-cyan-300 rounded-lg px-2 py-1 bg-white font-bold text-cyan-900">
+                            <button onclick="saveQuickStageDate('${p.id}')" class="bg-cyan-700 hover:bg-cyan-800 text-white px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap" title="Simpan Tanggal Selesai & Catat di Log">
+                                Simpan
+                            </button>
+                        </div>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
                         <span class="text-slate-400 block">Status Internal</span>
-                        <strong class="text-emerald-700 text-sm">${p.kategori === 'Produksi Mixing' && p.tanggal_selesai ? 'Selesai Mixing' : 'Formula Fix'}</strong>
+                        <strong class="${p.tanggal_selesai ? 'text-emerald-600' : 'text-cyan-700'} text-sm">${p.tanggal_selesai ? 'Selesai Tahap' : 'Dalam Proses'}</strong>
                     </div>
                 </div>
             `;
@@ -1174,12 +1204,56 @@
         }
 
         // ==========================================
-        // 10. TRANSISI TAHAP & ARSIP OTOMATIS
+        // 10. SIMPAN TANGGAL KIRIM/SELESAI CEPAT & TRANSISI TAHAP
         // ==========================================
+        async function saveQuickStageDate(projectId) {
+            const p = projects.find(item => item.id === projectId);
+            if (!p) return;
+            const dateVal = document.getElementById('quickDateInput').value;
+            if (!dateVal) {
+                alert('Silakan pilih tanggal terlebih dahulu.');
+                return;
+            }
+            const samplePhase = isSampleStage(p.kategori);
+            const labelLog = samplePhase ? 'Sampel Terkirim' : 'Tahap Selesai';
+
+            const updatedLogs = [{
+                tanggal: new Date().toLocaleString('id-ID'),
+                catatan: `[${labelLog}] Tahap ${p.kategori} (${p.kode_formula}) tercatat ${samplePhase ? 'dikirim' : 'selesai'} pada tanggal ${dateVal}.`
+            }, ...(p.progres_harian || [])];
+
+            const updatePayload = samplePhase
+                ? { tanggal_kirim: dateVal, status_kirim: 'Sudah Kirim', progres_harian: updatedLogs }
+                : { tanggal_selesai: dateVal, status_kirim: 'Selesai Tahap', progres_harian: updatedLogs };
+
+            const { error } = await _supabase
+                .from('projects')
+                .update(updatePayload)
+                .eq('id', projectId);
+
+            if (error) {
+                alert('Gagal menyimpan tanggal: ' + error.message);
+            } else {
+                await fetchProjectsFromCloud();
+                openDetailModal(projectId);
+            }
+        }
+
         function openAdvanceModal(projectId, mode = 'NEXT_INTERNAL') {
             const p = projects.find(item => item.id === projectId);
             if (!p) return;
             document.getElementById('advanceProjectId').value = p.id;
+
+            const prevIsSample = isSampleStage(p.kategori);
+            document.getElementById('prevStageNameBadge').innerText = `${p.kategori} (${p.kode_formula})`;
+            document.getElementById('prevStageDateLabel').innerText = prevIsSample
+                ? `Tanggal Kirim ${p.kategori} (Wajib diisi agar tercatat di riwayat) *`
+                : `Tanggal Selesai ${p.kategori} (Wajib diisi agar tercatat di riwayat) *`;
+
+            const todayIso = new Date().toISOString().split('T')[0];
+            document.getElementById('advancePrevDoneDate').value = prevIsSample
+                ? (p.tanggal_kirim || todayIso)
+                : (p.tanggal_selesai || todayIso);
 
             let nextStage = 'Hitung HPP/CORM';
             if (mode === 'REVISION') {
@@ -1197,7 +1271,7 @@
             }
 
             document.getElementById('advanceNextStage').value = nextStage;
-            document.getElementById('advanceNewEntryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('advanceNewEntryDate').value = todayIso;
             document.getElementById('advanceNewDeadline').value = p.deadline;
             document.getElementById('advanceNotes').value = '';
             suggestNextFormulaCode();
@@ -1237,6 +1311,7 @@
             const p = projects.find(item => item.id === pid);
             if (!p) return;
 
+            const prevDoneDate = document.getElementById('advancePrevDoneDate').value;
             const nextStage = document.getElementById('advanceNextStage').value;
             const newCode = document.getElementById('advanceNewCode').value.trim();
             const newEntry = document.getElementById('advanceNewEntryDate').value;
@@ -1244,11 +1319,12 @@
             const notes = document.getElementById('advanceNotes').value.trim();
 
             const prevWasSample = isSampleStage(p.kategori);
+            const dateTypeLabel = prevWasSample ? 'Tgl Kirim' : 'Tgl Selesai';
             const archivedStage = {
                 tahap: p.kategori,
                 kode_formula: p.kode_formula,
                 tanggal_masuk: p.tanggal_masuk,
-                tanggal_pengesahan: prevWasSample ? (p.tanggal_kirim || 'Belum dikirim') : (p.tanggal_selesai || 'Belum selesai'),
+                tanggal_pengesahan: prevDoneDate ? `${prevDoneDate} (${dateTypeLabel})` : (prevWasSample ? 'Belum dikirim' : 'Belum selesai'),
                 catatan: notes
             };
 
@@ -1256,7 +1332,7 @@
             const updatedHistory = [...(p.timeline_history || []), archivedStage];
             const updatedLogs = [{
                 tanggal: new Date().toLocaleString('id-ID'),
-                catatan: `[Pindah Tahap] ${p.kategori} (${p.kode_formula}) diarsipkan -> Lanjut ke ${nextStage} (${newCode}). Catatan: ${notes}`
+                catatan: `[Arsip & Pindah Tahap] ${p.kategori} (${p.kode_formula}) — ${dateTypeLabel}: ${prevDoneDate}. Lanjut ke ${nextStage} (${newCode}). Catatan: ${notes}`
             }, ...(p.progres_harian || [])];
 
             const { error } = await _supabase
@@ -1400,8 +1476,29 @@
             const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
             XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan Project Aktif');
 
+            // Tab 3: Catatan / Log Progres Harian Lengkap
+            const logRows = [];
+            let logCounter = 1;
+            projects.forEach(p => {
+                (p.progres_harian || []).forEach(log => {
+                    logRows.push({
+                        'No': logCounter++,
+                        'ID Project': p.id,
+                        'Nama Project': p.nama_project,
+                        'Nama Sampel': p.nama_sampel,
+                        'Customer': p.nama_cust,
+                        'PIC Lab': p.nama_pic,
+                        'Waktu Catatan': log.tanggal || '-',
+                        'Isi Catatan / Progres': log.catatan || '-'
+                    });
+                });
+            });
+
             const wsHistory = XLSX.utils.json_to_sheet(historyRows);
-            XLSX.utils.book_append_sheet(wb, wsHistory, 'Laporan Riwayat (Full History)');
+            XLSX.utils.book_append_sheet(wb, wsHistory, 'Laporan Riwayat Tahapan');
+
+            const wsLogs = XLSX.utils.json_to_sheet(logRows);
+            XLSX.utils.book_append_sheet(wb, wsLogs, 'Catatan & Log Aktivitas');
 
             XLSX.writeFile(wb, `RnD_Monthly_Report_Full_History_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
