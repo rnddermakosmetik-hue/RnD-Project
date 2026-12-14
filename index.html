@@ -273,12 +273,15 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <select id="filterKategori" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
-                        <option value="ALL">Semua Tahapan (10)</option>
+                        <option value="ALL">Semua Tahapan (11)</option>
                         <optgroup label="Fase 1: Pengiriman & Revisi Sampel">
                             <option value="Sampel Pertama">1. Sampel Pertama</option>
                             <option value="Revisi ke-1">2. Revisi ke-1</option>
                             <option value="Revisi ke-2">3. Revisi ke-2</option>
                             <option value="Revisi ke-3">4. Revisi ke-3</option>
+                        </optgroup>
+                        <optgroup label="Khusus Marketing">
+                            <option value="Prototipe Marketing">Prototipe Marketing</option>
                         </optgroup>
                         <optgroup label="Fase 2: Formula Fix (Internal / Tanggal Selesai)">
                             <option value="Hitung HPP/CORM">5. Hitung HPP/CORM</option>
@@ -292,6 +295,7 @@
                     <select id="filterFase" onchange="renderAllViews()" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-medium outline-none">
                         <option value="ALL">Semua Fase</option>
                         <option value="SAMPLE">Fase Kirim Sampel (R0–R3)</option>
+                        <option value="PROTO">Prototipe Marketing</option>
                         <option value="FIXED">Fase Formula Fix (HPP → Mixing)</option>
                     </select>
                 </div>
@@ -359,6 +363,9 @@
                                 <option value="Revisi ke-1">2. Revisi ke-1</option>
                                 <option value="Revisi ke-2">3. Revisi ke-2</option>
                                 <option value="Revisi ke-3">4. Revisi ke-3</option>
+                            </optgroup>
+                            <optgroup label="Khusus Marketing (Prototipe Saja)">
+                                <option value="Prototipe Marketing">Prototipe Marketing (Internal / Konten / Riset)</option>
                             </optgroup>
                             <optgroup label="Fase 2: Formula Fix (Tanggal Selesai & Deadline)">
                                 <option value="Hitung HPP/CORM">5. Hitung HPP/CORM</option>
@@ -494,14 +501,16 @@
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const SAMPLE_STAGES = ["Sampel Pertama", "Revisi ke-1", "Revisi ke-2", "Revisi ke-3"];
+        const PROTO_STAGES = ["Prototipe Marketing"];
         const FIXED_STAGES = ["Hitung HPP/CORM", "Stability Testing", "Master Formula", "Uji Validasi", "Pembuatan CPB", "Produksi Mixing"];
-        const STAGES = [...SAMPLE_STAGES, ...FIXED_STAGES];
+        const STAGES = [...SAMPLE_STAGES, ...PROTO_STAGES, ...FIXED_STAGES];
 
         const STAGE_COLORS = {
             "Sampel Pertama": "#6366f1",
             "Revisi ke-1": "#f59e0b",
             "Revisi ke-2": "#f97316",
             "Revisi ke-3": "#ef4444",
+            "Prototipe Marketing": "#d946ef",
             "Hitung HPP/CORM": "#ec4899",
             "Stability Testing": "#14b8a6",
             "Master Formula": "#8b5cf6",
@@ -512,6 +521,14 @@
 
         function isSampleStage(kategori) {
             return SAMPLE_STAGES.includes(kategori);
+        }
+
+        function isProtoStage(kategori) {
+            return PROTO_STAGES.includes(kategori);
+        }
+
+        function usesSendDate(kategori) {
+            return isSampleStage(kategori) || isProtoStage(kategori);
         }
 
         let projects = [];
@@ -557,28 +574,31 @@
 
             const editId = document.getElementById('editProjectId').value;
             const kat = document.getElementById('kategori').value;
-            const samplePhase = isSampleStage(kat);
+            const sendDatePhase = usesSendDate(kat);
+            const protoPhase = isProtoStage(kat);
             const valInput = document.getElementById('tanggal_pengesahan').value || null;
 
             const payload = {
                 nama_project: document.getElementById('nama_project').value.trim(),
                 nama_sampel: document.getElementById('nama_sampel').value.trim(),
-                nama_cust: document.getElementById('nama_cust').value.trim(),
+                nama_cust: document.getElementById('nama_cust').value.trim() || (protoPhase ? 'Tim Marketing' : ''),
                 nama_pic: document.getElementById('nama_pic').value.trim(),
                 kategori: kat,
                 kode_formula: document.getElementById('kode_formula').value.trim(),
                 tanggal_masuk: document.getElementById('tanggal_masuk').value,
                 deadline: document.getElementById('deadline').value,
-                tanggal_kirim: samplePhase ? valInput : null,
-                tanggal_selesai: !samplePhase ? valInput : null,
-                status_kirim: samplePhase ? (valInput ? 'Sudah Kirim' : 'Belum Kirim') : (valInput ? 'Selesai Tahap' : 'Dalam Pengerjaan'),
+                tanggal_kirim: sendDatePhase ? valInput : null,
+                tanggal_selesai: !sendDatePhase ? valInput : null,
+                status_kirim: protoPhase
+                    ? (valInput ? 'Prototipe Terkirim' : 'Proses Prototipe')
+                    : (sendDatePhase ? (valInput ? 'Sudah Kirim' : 'Belum Kirim') : (valInput ? 'Selesai Tahap' : 'Dalam Pengerjaan')),
                 deskripsi: document.getElementById('deskripsi').value.trim()
             };
 
             try {
                 if (editId) {
                     const existing = projects.find(item => item.id === editId);
-                    const dateStatusNote = samplePhase
+                    const dateStatusNote = sendDatePhase
                         ? (valInput ? `Tgl Kirim: ${valInput}` : 'Belum Kirim')
                         : (valInput ? `Tgl Selesai: ${valInput}` : 'Belum Selesai');
                     const editLog = {
@@ -651,13 +671,17 @@
             const kat = document.getElementById('kategori').value;
             const labelEl = document.getElementById('dateFieldLabel');
             const inputEl = document.getElementById('tanggal_pengesahan');
+            const custInput = document.getElementById('nama_cust');
             
-            if (isSampleStage(kat)) {
+            if (isProtoStage(kat)) {
+                labelEl.innerText = "Tanggal Kirim Prototipe";
+                if (custInput && !custInput.value.trim()) custInput.value = 'Tim Marketing';
+            } else if (isSampleStage(kat)) {
                 labelEl.innerText = "Tanggal Kirim Sampel";
-                inputEl.placeholder = "";
+                if (custInput && custInput.value.trim() === 'Tim Marketing') custInput.value = '';
             } else {
                 labelEl.innerText = "Tanggal Selesai Tahap";
-                inputEl.placeholder = "";
+                if (custInput && custInput.value.trim() === 'Tim Marketing') custInput.value = '';
             }
         }
 
@@ -669,6 +693,7 @@
             if (kat === 'Revisi ke-1') prefix = 'REV1';
             else if (kat === 'Revisi ke-2') prefix = 'REV2';
             else if (kat === 'Revisi ke-3') prefix = 'REV3';
+            else if (kat === 'Prototipe Marketing') prefix = 'PROTO-MKT';
             else if (kat === 'Hitung HPP/CORM') prefix = 'FIX';
             else if (kat === 'Stability Testing') prefix = 'STB';
             else if (kat === 'Master Formula') prefix = 'MF';
@@ -679,7 +704,7 @@
         }
 
         function isProjectStepDone(p) {
-            if (isSampleStage(p.kategori)) {
+            if (usesSendDate(p.kategori)) {
                 return Boolean(p.tanggal_kirim);
             }
             return Boolean(p.tanggal_selesai) || p.kategori === 'Produksi Mixing';
@@ -851,10 +876,11 @@
             }
 
             let statusPill = '';
-            if (samplePhase) {
+            if (usesSendDate(p.kategori)) {
+                const kirimLabel = isProtoStage(p.kategori) ? 'Kirim Proto' : 'Kirim';
                 statusPill = p.tanggal_kirim
-                    ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>Kirim: ${p.tanggal_kirim}</span>`
-                    : `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md font-medium text-[11px]">Belum Kirim</span>`;
+                    ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>${kirimLabel}: ${p.tanggal_kirim}</span>`
+                    : `<span class="${isProtoStage(p.kategori) ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : 'bg-amber-50 text-amber-700 border-amber-200'} border px-2 py-0.5 rounded-md font-medium text-[11px]">${isProtoStage(p.kategori) ? 'Proto Belum Kirim' : 'Belum Kirim'}</span>`;
             } else {
                 statusPill = p.tanggal_selesai
                     ? `<span class="bg-cyan-50 text-cyan-800 border border-cyan-200 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Selesai: ${p.tanggal_selesai}</span>`
@@ -919,7 +945,9 @@
                 const matchText = [p.nama_project, p.nama_sampel, p.nama_cust, p.nama_pic, p.kode_formula].join(' ').toLowerCase().includes(q);
                 const matchKat = fKat === 'ALL' || p.kategori === fKat;
                 const samplePhase = isSampleStage(p.kategori);
-                const matchFase = fFase === 'ALL' || (fFase === 'SAMPLE' && samplePhase) || (fFase === 'FIXED' && !samplePhase);
+                const protoPhase = isProtoStage(p.kategori);
+                const fixedPhase = FIXED_STAGES.includes(p.kategori);
+                const matchFase = fFase === 'ALL' || (fFase === 'SAMPLE' && samplePhase) || (fFase === 'PROTO' && protoPhase) || (fFase === 'FIXED' && fixedPhase);
                 return matchText && matchKat && matchFase;
             });
 
@@ -961,7 +989,7 @@
                 const isToday = dateStr === todayStr;
 
                 const deadlines = projects.filter(p => p.deadline === dateStr);
-                const actionDates = projects.filter(p => (isSampleStage(p.kategori) && p.tanggal_kirim === dateStr) || (!isSampleStage(p.kategori) && p.tanggal_selesai === dateStr));
+                const actionDates = projects.filter(p => (usesSendDate(p.kategori) && p.tanggal_kirim === dateStr) || (!usesSendDate(p.kategori) && p.tanggal_selesai === dateStr));
 
                 let eventsHtml = '';
                 deadlines.forEach(p => {
@@ -970,7 +998,7 @@
                     </div>`;
                 });
                 actionDates.forEach(p => {
-                    const label = isSampleStage(p.kategori) ? 'Kirim' : 'Selesai';
+                    const label = isProtoStage(p.kategori) ? 'Kirim Proto' : (isSampleStage(p.kategori) ? 'Kirim' : 'Selesai');
                     eventsHtml += `<div onclick="openDetailModal('${p.id}')" class="mt-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold truncate cursor-pointer hover:bg-emerald-200" title="${label}: ${p.nama_sampel}">
                         <i class="fa-solid fa-circle-check text-[9px] mr-1"></i>${label}: ${p.nama_sampel}
                     </div>`;
@@ -997,15 +1025,19 @@
             board.innerHTML = STAGES.map((stage, idx) => {
                 const items = projects.filter(p => p.kategori === stage);
                 const color = STAGE_COLORS[stage];
-                const samplePhase = isSampleStage(stage);
+                const sendPhase = usesSendDate(stage);
+                const protoPhase = isProtoStage(stage);
+                const colBg = protoPhase ? 'bg-fuchsia-50/40 border-fuchsia-200/80' : (sendPhase ? 'bg-amber-50/40 border-amber-200/80' : 'bg-cyan-50/40 border-cyan-200/80');
+                const subText = protoPhase ? 'Prototipe Marketing' : (sendPhase ? 'Fase Kirim Sampel' : 'Formula Fix (Tgl Selesai)');
+                const subColor = protoPhase ? 'text-fuchsia-700' : (sendPhase ? 'text-amber-600' : 'text-cyan-700');
                 return `
-                    <div class="w-72 flex-shrink-0 ${samplePhase ? 'bg-amber-50/40 border-amber-200/80' : 'bg-cyan-50/40 border-cyan-200/80'} rounded-2xl border flex flex-col max-h-[72vh]">
+                    <div class="w-72 flex-shrink-0 ${colBg} rounded-2xl border flex flex-col max-h-[72vh]">
                         <div class="p-3 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-2xl">
                             <div class="flex items-center space-x-2">
                                 <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
                                 <div>
                                     <h4 class="font-bold text-xs text-slate-800">${idx + 1}. ${stage}</h4>
-                                    <span class="text-[10px] ${samplePhase ? 'text-amber-600' : 'text-cyan-700'} font-semibold">${samplePhase ? 'Fase Kirim Sampel' : 'Formula Fix (Tgl Selesai)'}</span>
+                                    <span class="text-[10px] ${subColor} font-semibold">${subText}</span>
                                 </div>
                             </div>
                             <span class="text-xs font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${items.length}</span>
@@ -1037,10 +1069,12 @@
             const content = document.getElementById('detailModalContent');
             const color = STAGE_COLORS[p.kategori] || '#6366f1';
             const samplePhase = isSampleStage(p.kategori);
+            const protoPhase = isProtoStage(p.kategori);
+            const sendDatePhase = usesSendDate(p.kategori);
 
             const archivedList = Array.isArray(p.timeline_history) ? p.timeline_history : [];
-            const currentStageDateInfo = samplePhase
-                ? (p.tanggal_kirim ? `${p.tanggal_kirim} (Tgl Kirim)` : 'Belum Dikirim')
+            const currentStageDateInfo = sendDatePhase
+                ? (p.tanggal_kirim ? `${p.tanggal_kirim} (${protoPhase ? 'Tgl Kirim Prototipe' : 'Tgl Kirim'})` : (protoPhase ? 'Prototipe Belum Dikirim' : 'Belum Dikirim'))
                 : (p.tanggal_selesai ? `${p.tanggal_selesai} (Tgl Selesai)` : 'Belum Selesai');
 
             const archivedRowsHtml = archivedList.map(h => `
@@ -1061,7 +1095,7 @@
                     </td>
                     <td class="p-2.5 font-mono-code font-bold text-indigo-700">${p.kode_formula || '-'}</td>
                     <td class="p-2.5 text-slate-700">${p.tanggal_masuk || '-'}</td>
-                    <td class="p-2.5 font-bold ${samplePhase ? (p.tanggal_kirim ? 'text-emerald-700' : 'text-amber-600') : (p.tanggal_selesai ? 'text-cyan-800' : 'text-amber-600')}">${currentStageDateInfo}</td>
+                    <td class="p-2.5 font-bold ${sendDatePhase ? (p.tanggal_kirim ? 'text-emerald-700' : (protoPhase ? 'text-fuchsia-700' : 'text-amber-600')) : (p.tanggal_selesai ? 'text-cyan-800' : 'text-amber-600')}">${currentStageDateInfo}</td>
                     <td class="p-2.5 text-slate-600">${p.deskripsi || 'Tahap berjalan saat ini'}</td>
                 </tr>
             `;
@@ -1075,7 +1109,18 @@
                 </div>
             `).join('');
 
-            const actionBannerHtml = samplePhase ? `
+            const actionBannerHtml = protoPhase ? `
+                <div class="bg-fuchsia-50/90 border border-fuchsia-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-xs">
+                        <h4 class="font-extrabold text-fuchsia-950"><i class="fa-solid fa-flask-vial mr-1"></i> Prototipe Khusus Marketing</h4>
+                        <p class="text-fuchsia-800 mt-0.5">Fokus pembuatan prototipe untuk kebutuhan Marketing (tanpa wajib melewati alur revisi customer / formula fix). Catat <strong>Tanggal Kirim Prototipe</strong> saat diserahkan.</p>
+                    </div>
+                    <button onclick="openAdvanceModal('${p.id}', 'LOCK_FORMULA')" class="bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow whitespace-nowrap flex items-center space-x-1.5" title="Opsional: jika prototipe marketing lanjut diproses komersial">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>Lanjut ke Formula Fix (Opsional)</span>
+                    </button>
+                </div>
+            ` : samplePhase ? `
                 <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
                     <div class="text-xs">
                         <h4 class="font-extrabold text-amber-950">Fase Pengiriman Sampel (${p.kategori})</h4>
@@ -1110,7 +1155,10 @@
             `;
 
             const todayIso = new Date().toISOString().split('T')[0];
-            const gridColumnsHtml = samplePhase ? `
+            const sendDateTitle = protoPhase ? 'Tanggal Kirim Prototipe' : 'Tanggal Kirim Sampel';
+            const statusLabelTitle = protoPhase ? 'Status Prototipe' : 'Status Sampel';
+            const statusValueText = p.tanggal_kirim ? 'Sudah Terkirim' : (protoPhase ? 'Prototipe Belum Kirim' : 'Belum Dikirim');
+            const gridColumnsHtml = sendDatePhase ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
                         <span class="text-slate-400 block">Tanggal Masuk</span>
@@ -1121,7 +1169,7 @@
                         <strong class="text-rose-600 text-sm">${p.deadline || '-'}</strong>
                     </div>
                     <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
-                        <span class="text-emerald-800 font-semibold block mb-1">Tanggal Kirim Sampel</span>
+                        <span class="text-emerald-800 font-semibold block mb-1">${sendDateTitle}</span>
                         <div class="flex items-center gap-1.5">
                             <input type="date" id="quickDateInput" value="${p.tanggal_kirim || ''}" class="w-full text-xs border border-emerald-300 rounded-lg px-2 py-1 bg-white font-bold text-emerald-800">
                             <button onclick="saveQuickStageDate('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap" title="Simpan Tanggal Kirim & Catat di Log">
@@ -1130,8 +1178,8 @@
                         </div>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                        <span class="text-slate-400 block">Status Sampel</span>
-                        <strong class="${p.tanggal_kirim ? 'text-emerald-600' : 'text-amber-600'} text-sm">${p.tanggal_kirim ? 'Sudah Terkirim' : 'Belum Dikirim'}</strong>
+                        <span class="text-slate-400 block">${statusLabelTitle}</span>
+                        <strong class="${p.tanggal_kirim ? 'text-emerald-600' : (protoPhase ? 'text-fuchsia-700' : 'text-amber-600')} text-sm">${statusValueText}</strong>
                     </div>
                 </div>
             ` : `
@@ -1259,16 +1307,17 @@
                 alert('Silakan pilih tanggal terlebih dahulu.');
                 return;
             }
-            const samplePhase = isSampleStage(p.kategori);
-            const labelLog = samplePhase ? 'Sampel Terkirim' : 'Tahap Selesai';
+            const sendPhase = usesSendDate(p.kategori);
+            const protoPhase = isProtoStage(p.kategori);
+            const labelLog = protoPhase ? 'Prototipe Marketing Terkirim' : (sendPhase ? 'Sampel Terkirim' : 'Tahap Selesai');
 
             const updatedLogs = [{
                 tanggal: new Date().toLocaleString('id-ID'),
-                catatan: `[${labelLog}] Tahap ${p.kategori} (${p.kode_formula}) tercatat ${samplePhase ? 'dikirim' : 'selesai'} pada tanggal ${dateVal}.`
+                catatan: `[${labelLog}] Tahap ${p.kategori} (${p.kode_formula}) tercatat ${sendPhase ? 'dikirim' : 'selesai'} pada tanggal ${dateVal}.`
             }, ...(p.progres_harian || [])];
 
-            const updatePayload = samplePhase
-                ? { tanggal_kirim: dateVal, status_kirim: 'Sudah Kirim', progres_harian: updatedLogs }
+            const updatePayload = sendPhase
+                ? { tanggal_kirim: dateVal, status_kirim: protoPhase ? 'Prototipe Terkirim' : 'Sudah Kirim', progres_harian: updatedLogs }
                 : { tanggal_selesai: dateVal, status_kirim: 'Selesai Tahap', progres_harian: updatedLogs };
 
             const { error } = await _supabase
@@ -1289,14 +1338,14 @@
             if (!p) return;
             document.getElementById('advanceProjectId').value = p.id;
 
-            const prevIsSample = isSampleStage(p.kategori);
+            const prevUsesSend = usesSendDate(p.kategori);
             document.getElementById('prevStageNameBadge').innerText = `${p.kategori} (${p.kode_formula})`;
-            document.getElementById('prevStageDateLabel').innerText = prevIsSample
+            document.getElementById('prevStageDateLabel').innerText = prevUsesSend
                 ? `Tanggal Kirim ${p.kategori} (Wajib diisi agar tercatat di riwayat) *`
                 : `Tanggal Selesai ${p.kategori} (Wajib diisi agar tercatat di riwayat) *`;
 
             const todayIso = new Date().toISOString().split('T')[0];
-            document.getElementById('advancePrevDoneDate').value = prevIsSample
+            document.getElementById('advancePrevDoneDate').value = prevUsesSend
                 ? (p.tanggal_kirim || todayIso)
                 : (p.tanggal_selesai || todayIso);
 
@@ -1363,17 +1412,18 @@
             const newDeadline = document.getElementById('advanceNewDeadline').value;
             const notes = document.getElementById('advanceNotes').value.trim();
 
-            const prevWasSample = isSampleStage(p.kategori);
-            const dateTypeLabel = prevWasSample ? 'Tgl Kirim' : 'Tgl Selesai';
+            const prevWasSend = usesSendDate(p.kategori);
+            const dateTypeLabel = prevWasSend ? 'Tgl Kirim' : 'Tgl Selesai';
             const archivedStage = {
                 tahap: p.kategori,
                 kode_formula: p.kode_formula,
                 tanggal_masuk: p.tanggal_masuk,
-                tanggal_pengesahan: prevDoneDate ? `${prevDoneDate} (${dateTypeLabel})` : (prevWasSample ? 'Belum dikirim' : 'Belum selesai'),
+                tanggal_pengesahan: prevDoneDate ? `${prevDoneDate} (${dateTypeLabel})` : (prevWasSend ? 'Belum dikirim' : 'Belum selesai'),
                 catatan: notes
             };
 
-            const nextIsSample = isSampleStage(nextStage);
+            const nextUsesSend = usesSendDate(nextStage);
+            const nextIsProto = isProtoStage(nextStage);
             const updatedHistory = [...(p.timeline_history || []), archivedStage];
             const updatedLogs = [{
                 tanggal: new Date().toLocaleString('id-ID'),
@@ -1389,7 +1439,7 @@
                     deadline: newDeadline,
                     tanggal_kirim: null,
                     tanggal_selesai: null,
-                    status_kirim: nextIsSample ? 'Belum Kirim' : 'Dalam Pengerjaan',
+                    status_kirim: nextIsProto ? 'Proses Prototipe' : (nextUsesSend ? 'Belum Kirim' : 'Dalam Pengerjaan'),
                     timeline_history: updatedHistory,
                     progres_harian: updatedLogs
                 })
@@ -1433,8 +1483,8 @@
             document.getElementById('tanggal_masuk').value = p.tanggal_masuk || '';
             document.getElementById('deadline').value = p.deadline || '';
             
-            const samplePhase = isSampleStage(p.kategori);
-            document.getElementById('tanggal_pengesahan').value = samplePhase ? (p.tanggal_kirim || '') : (p.tanggal_selesai || '');
+            const sendPhase = usesSendDate(p.kategori);
+            document.getElementById('tanggal_pengesahan').value = sendPhase ? (p.tanggal_kirim || '') : (p.tanggal_selesai || '');
             document.getElementById('deskripsi').value = p.deskripsi || '';
             toggleStageFields();
 
@@ -1458,7 +1508,8 @@
 
             // Tab 1: Ringkasan Project Aktif Terkini
             const summaryRows = projects.map((p, idx) => {
-                const samplePhase = isSampleStage(p.kategori);
+                const sendPhase = usesSendDate(p.kategori);
+                const protoPhase = isProtoStage(p.kategori);
                 return {
                     'No': idx + 1,
                     'ID Project': p.id,
@@ -1466,12 +1517,12 @@
                     'Nama Sampel / Produk': p.nama_sampel,
                     'Customer': p.nama_cust,
                     'PIC Lab': p.nama_pic,
-                    'Fase R&D': samplePhase ? 'Fase Pengiriman Sampel' : 'Fase Formula Fix (Internal)',
+                    'Fase R&D': protoPhase ? 'Prototipe Marketing' : (sendPhase ? 'Fase Pengiriman Sampel' : 'Fase Formula Fix (Internal)'),
                     'Tahap Aktif Saat Ini': p.kategori,
                     'Kode Formula Aktif': p.kode_formula,
                     'Tanggal Mulai Tahap': p.tanggal_masuk,
                     'Deadline Tahap': p.deadline,
-                    'Tanggal Kirim / Selesai': samplePhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
+                    'Tanggal Kirim / Selesai': sendPhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
                     'Total Riwayat Tahap Sebelumnya': (p.timeline_history || []).length,
                     'Deskripsi Permintaan': p.deskripsi || ''
                 };
@@ -1500,7 +1551,7 @@
                     });
                 }
                 // Masukkan juga tahap aktif saat ini sebagai bagian dari rekam jejak
-                const samplePhase = isSampleStage(p.kategori);
+                const sendPhase = usesSendDate(p.kategori);
                 historyRows.push({
                     'No': counter++,
                     'ID Project': p.id,
@@ -1511,7 +1562,7 @@
                     'Tahap (Aktif Saat Ini)': p.kategori,
                     'Kode Formula': p.kode_formula || '-',
                     'Tanggal Mulai': p.tanggal_masuk || '-',
-                    'Tanggal Selesai / Kirim': samplePhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
+                    'Tanggal Selesai / Kirim': sendPhase ? (p.tanggal_kirim || 'Belum Kirim') : (p.tanggal_selesai || 'Belum Selesai'),
                     'Catatan / Hasil': p.deskripsi || '-'
                 });
             });
